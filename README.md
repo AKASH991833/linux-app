@@ -56,6 +56,15 @@ interview answer opens as a readable book-style page.
 - **Polished dark UI** - colour-coded sections (quiz, interview, learn),
   gradient cards, icon chips, smooth transitions and micro-animations
 
+## Screenshots
+
+Real emulator screenshots (Android 10, API 29) from the CI emulator test run.
+
+![Home dashboard](docs/screenshots/03_home.png)
+![Quiz question with feedback](docs/screenshots/05_quiz_question.png)
+![Book-style interview answer](docs/screenshots/15_interview_question.png)
+![Learn chapter lesson](docs/screenshots/19_lesson.png)
+
 ## Chapters
 
 1. Linux History & Foundations
