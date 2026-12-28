@@ -1,127 +1,31 @@
-# Linux App
+# Linux Prep 2.0
 
-Master Linux, step by step. A fully offline Android app with a simple home
-dashboard: Linux Quiz, Computer Quiz, Full Forms, Interview Questions and Learn
-Chapters. Each tile opens a clean level, concept, or chapter list, and every
-interview answer opens as a readable book-style page.
+[Download Android APK](https://github.com/AKASH991833/linux-app/raw/refs/heads/main/downloads/Linux-Prep-2.0.apk) · [SHA-256](downloads/SHA256SUMS)
 
-## Features
+![Topics, Q&A and a flashcard in the mobile browser](Linux-Prep-2.0.jpg)
 
-- **Simple home dashboard** - big entry tiles only: Linux Quiz, Computer Quiz,
-  Full Forms, Interview Questions and Learn Chapters. Levels, topics and
-  chapters stay inside their section, so the home screen remains clean
-- **Quiz levels and difficulty** - one Quiz tile opens Beginner, Intermediate,
-  or Advanced, then Easy, Normal, or Hard. All 300 questions are tagged across
-  the nine level/difficulty sets, with 10 mixed questions per round and harder
-  sets using shorter timers
-- **Computer Quiz** - 10 computer fundamentals chapters (basics, hardware,
-  software, memory/storage, number system, networking, internet, MS Office,
-  security and troubleshooting), each with Easy, Normal and Hard sets - 150
-  verified questions total
-- **477 technical full forms** - searchable concept-wise list covering Linux,
-  networking, security, cloud/DevOps, web, databases, hardware, programming and
-  IT standards. Speak reads only the abbreviation and its full form
-- **Your Questions & PDFs** - four named source sections: My Interview Questions
-  (52 Q&A in Akash's original order and wording), 200 Important Commands (all
-  200 rows), Networking Interview Q&A (all 40 PDF topics, converted to simple
-  English), and 15 Advanced Topics Handbook (Part 2 in original order)
-- **Book-style answers** - each interview question opens as its own clean page:
-  big question heading, full answer paragraphs, monospace command blocks,
-  Previous/Next navigation and Speak
-- **12 chapters, 300 quiz questions** - 25 hand-written MCQs per chapter (4
-  options, one correct, short explanation for every answer)
-- **328 interview Q&A + 346 command examples** - real interview questions per
-  topic area with exact, verified answers, plus practical command/example/use
-  reference tables and an HR & closing-round set
-  (`app/src/main/assets/interview.json`)
-- **Focused offline Speak mode** - book pages and topic play-all read only the
-  question and answer, command rows read only command plus short use, quiz
-  speech reads only the question before feedback and the correct answer after
-  feedback, and Full Forms reads only abbreviation plus expansion. Play/stop
-  uses Android TextToSpeech and needs no internet or new permission
-- **Chapter-wise practice** - Basic to advanced, one concept area at a time
-- **Interview Questions section - topic-wise** - every topic area has its own
-  set of real interview questions with verified answers; tap a question to open
-  its book-style answer page. Each matching topic also groups practical commands once, in clean
-  command/example/use rows. No quiz here. Advanced interview-only topics cover
-  backup, Ubuntu packages, RAID/NFS/Samba, boot recovery, performance,
-  logging, web servers, MySQL, SELinux/sudoers/ACL/fail2ban, LDAP/AD,
-  monitoring, Ansible, Docker/KVM, chrony and AWS basics
-- **Instant feedback** - right/wrong highlighting plus an explanation card
-- **Score & progress** - best score per chapter, animated progress bars
-- **Revise mistakes** - wrong answers are collected automatically; answer them
-  right to clear the list
-- **Daily challenge + streak** - 10 fresh questions every day, keep the streak alive
-- **Fully offline** - lessons + quiz, no internet, no account, no ads
-- **Polished dark UI** - colour-coded sections (quiz, interview, learn),
-  gradient cards, icon chips, smooth transitions and micro-animations
+Linux Prep is an offline Linux system administration study app for Android and the web. Its Android package is in.linuxprep.study. Install it separately from the retired com.akash.linuxapp quiz. The previous quiz's data does not migrate automatically.
 
-## Screenshots
+## New in 2.0
 
-Real emulator screenshots (Android 10, API 29) from the CI emulator test run.
+- Tap **Aa** to adjust reading size, switch appearance or set a goal of 5, 10, 20 or 30 MCQ attempts per day.
+- Search for a command such as **chmod 640** to open the matching explanation.
+- Study 370 flashcards across 37 topics. Global rounds prefer due cards, then new cards. **Got it** uses intervals of 1, 3, 7 and 14 days. **Review again** keeps a card available immediately. Topic review includes every card in that topic.
+- Keep bookmarks and scores by updating over the signed 1.1 build without uninstalling. The signing certificate was compared with 1.1. Real-device migration remains untested.
 
-![Home dashboard](docs/screenshots/03_home.png)
-![Quiz question with feedback](docs/screenshots/05_quiz_question.png)
-![Book-style interview answer](docs/screenshots/15_interview_question.png)
-![Learn chapter lesson](docs/screenshots/19_lesson.png)
 
-## Chapters
+## Android
+Install the supplied self-signed APK on Android 6 or newer with a modern Android System WebView. The APK bundles the web app locally and requests no Internet permission. This build has been signature checked but has not run on physical devices. Older WebViews may not support the layout or JavaScript. Keep the original installed if you need its local progress. Rebuilding with a different signing key requires a different package name or uninstalling the previous app.
 
-1. Linux History & Foundations
-2. Navigation & the Filesystem
-3. File & Directory Management
-4. Viewing & Working with Text
-5. Users, Groups & Permissions
-6. Processes & Job Control
-7. Package Management
-8. Networking Essentials
-9. Disks, Filesystems & Storage
-10. Shell Scripting Basics
-11. Boot, systemd & Services
-12. Security, Logs & Scheduled Tasks
+## iPhone / web
+Deploy the contents of web/ as a static HTTPS site.  No server-side code or build step is needed. For local development run python -m http.server 8787 --directory web and open http://localhost:8787 on that computer.
+On iPhone, open the hosted URL in Safari, use Share, Add to Home Screen and Add. Launch from the new icon while online, then check Progress for offline readiness. Opening a zip from Files does not install the app. Data stays in the current browser or standalone app storage and may be cleared by the OS. No account or cross-device sync.
+Increment the cache version in sw.js before each deployment.
 
-## Build
+## Study design
+37 topics, 370 base examples, 37 guided study tasks. Each topic contains 20 direct or reverse prompts, 45 pairs and 35 three-part combinations. Q&A and MCQ use the same bank. Difficulty reflects the number of matches required. Tasks are independent. No real commands run inside the app. Use a disposable VM. Some examples require additional software, configured services, admin rights, or specific paths. Do not test on production systems.
 
-CI builds the debug APK on every push (`.github/workflows/android.yml`) -
-download the `linux-app-debug-apk` artifact from the Actions tab.
-
-Locally:
-
-    gradle :app:assembleDebug
-
-Output: `app/build/outputs/apk/debug/app-debug.apk`
-
-## Testing
-
-`emulator-test.yml` boots an Android 10 (API 29) emulator, installs the APK,
-drives the dashboard UI (Linux Quiz level/difficulty flow, Computer Quiz
-chapter/difficulty flow, searchable Full Forms, interview chapters and Learn
-chapters, answer a question, check feedback, navigate back), checks the Speak
-controls, opens every named source section and
-the book-style reader, confirms generated diagrams and collapsed answer cards
-are absent, and publishes screenshots to the `emulator-shots-api29` branch.
-
-## Tech
-
-Native Android, single Activity, programmatic UI (no XML layouts), Java 17,
-minSdk 26, targetSdk 35. Question bank lives in `app/src/main/assets/questions.json`.
-Progress, streaks and the mistake list persist in SharedPreferences.
-
-## Command guide (v2.2 source)
-
-The separate Commands button opens 20 topics and 200 rows from the user's original
-command reference. Each row has a detail page with command-specific options,
-examples, when to use them, safety notes, and a manual/reference link. Linux
-definitions have short practical examples; the Computer definitions retain their
-existing source links. This is a learning aid, not an instruction to run dangerous
-commands unchanged on a real system. Check your distribution's manual before a
-command changes disks, users, permissions, network access or services.
-
-To regenerate the content: `python3 ci/make_command_guide.py && python3
-ci/enrich_content.py`. Review generated examples and links before release.
-
-The Android signed APK workflow uses repository secrets
-`LINUX_APP_KEYSTORE_B64` and `LINUX_APP_KEYSTORE_PASSWORD`. Never commit the
-keystore or password. Every installable update after v2.1.0 must use the same
-signer and a higher versionCode; debug CI APKs from older builds cannot update
-an installed version.
+## Build and verification
+Use JRE 21, Eclipse ECJ 3.38, Android platform 35 and Linux build tools 35. Set SDK to a folder containing ecj-3.38.0.jar, android-35/android.jar and android-15/ (extracted build tools). Export KEYSTORE pointing to your own keystore with one key, PASS for its password, and OUT as an absolute output APK path. Run bash build.sh. No private signing key is included.
+From this directory install Python Playwright and its Chromium browser, then run python test.py. Optionally set CHROME to a Chromium executable path on Linux. Tests cover four unique choices, answer mapping, daily challenge, bookmark, persistence, offline reload with server stopped, and viewport overflow on sample pages. They do not independently validate every technical fact.
+Font and icon licenses are included in web/.

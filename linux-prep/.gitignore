@@ -1,7 +1,0 @@
-*.jks
-*.keystore
-.env*
-*.apk
-*.idsig
-*.pem
-local.properties
