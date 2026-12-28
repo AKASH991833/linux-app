@@ -6,6 +6,18 @@ const $ = (s) => document.querySelector(s),
   colors = ["326cea", "ba6800", "7234df", "098965", "dc4655", "0087ac"];
 let d = {
     goal: 10,
+    labs: {},
+    units: {},
+    highlights: {},
+    haptic: false,
+    memo: {},
+    minutes: {},
+    results: [],
+    responses: {},
+    plan: 60,
+    start: Date.now(),
+    exam: null,
+    amoled: false,
     size: 0,
     due: {},
     marks: {},
@@ -183,13 +195,7 @@ function home() {
     visited = d.pos[i] != null;
   return (
     head() +
-    `<h1>Linux SysAdmin</h1>` +
-    B(
-      "openTopic(" + i + ",true)",
-      `<div><small>${visited ? "Continue learning" : "Featured lesson"}</small><b>${a.name}</b><small>${s[0] + s[1] + " of 100 questions"}</small><i class="track"><i style="width:${s[0] + s[1]}%"></i></i></div><img src="tux.webp" alt="">`,
-      "hero",
-    ) +
-    toolsRow() +
+    `<h1>Learn Linux</h1>` +
     `<div class="row"><h2>Topics</h2>${icon("toggleSearch()", search ? "x" : "search", "Search topics")}</div><div class="chips">${levels.map((v, i) => B("level=" + i + ";render(false)", v, i === level ? "active" : "")).join("")}</div>${search ? '<input type="search" placeholder="Find a topic or command" oninput="filterList(this.value)">' : ""}<div class="grid" id="list">${homeList()}</div>`
   );
 }
@@ -204,6 +210,7 @@ function toggleSearch() {
   if (search) $("input").focus();
 }
 function go(i) {
+  panel = "";
   deck = null;
   drawer = false;
   page = i;
@@ -253,7 +260,7 @@ function learn(a) {
     a.items
       .map(
         ([c, e], i) =>
-          `<div class="box"><b>${i + 1}. ${e[0].toUpperCase() + esc(e.slice(1))}</b><code class="terminal">${esc(c)}</code>${B("show(1," + (10 + i) + ")", "View Q&A " + I("chevron-right"), "link")}</div>`,
+          `<div class="box ${d.highlights[t * 10 + i] ? "highlighted" : ""}"><button class="link" data-index="${i}" onclick="highlight(this)">${d.highlights[t * 10 + i] ? "Unhighlight" : "Highlight"}</button><br><b>${i + 1}. ${e[0].toUpperCase() + esc(e.slice(1))}</b><code class="terminal">${esc(c)}</code>${B("show(1," + (10 + i) + ")", "View Q&A " + I("chevron-right"), "link")}</div>`,
       )
       .join("") +
     btn("show(2,0)", "Practice MCQs")
@@ -326,6 +333,8 @@ function lesson() {
   if (!mode)
     return (
       html +
+      `<details class="box"><summary>My study notes</summary><textarea placeholder="Notes for this topic" maxlength="5000" oninput="d.memo[t]=this.value;save()">${esc(d.memo[t] || "")}</textarea></details>` +
+      studyTools(t) +
       learn(a).replace(
         "<h3>10 key examples",
         btn("startCards(t)", "Review this topic") + "<h3>10 key examples",
@@ -372,6 +381,7 @@ function lesson() {
             ? "View progress"
             : "Next question",
       ) +
+      alternatives(u) +
       explain(u);
   return html;
 }
@@ -416,7 +426,7 @@ function begin(k) {
   else
     while (list.length < (k ? 25 : 10)) {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      let n = seed % 3700;
+      let n = seed % 6000;
       if (!list.includes(n)) list.push(n);
     }
   if (!list.length) return;
@@ -428,6 +438,22 @@ function practice() {
   return (
     head() +
     '<h1>Practice</h1><div class="grid">' +
+    item(
+      "examEntry()",
+      "clock-3",
+      2,
+      d.exam ? "Resume exam" : "Timed exam",
+      "100 papers · 20 questions each",
+    ) +
+    item(
+      "openPanel('interview')",
+      "briefcase-business",
+      1,
+      "Interview room",
+      "Practice speaking and writing",
+    ) +
+    item("go(2)", "bookmark", 0, "Saved questions", "Review bookmarks") +
+    item("openDrill(0)", "layers", 3, "Skills lab", "300 graded exercises") +
     item(
       "begin(0)",
       "calendar-days",
@@ -485,7 +511,7 @@ function progress() {
     w = wrong().length;
   return (
     head() +
-    `<h1>Progress</h1><div class="box"><div class="row"><b>${total} / 3,700 tried</b><b>${total ? Math.round((100 * (total - w)) / total) : 0}% correct</b></div>${bar(total / 37)}${total - w} correct · ${w} to review<small>${d.days[day()] || 0} attempts today · ${Object.keys(d.days).length} study days</small></div>${w ? btn("page=1;begin(2)", "Retry mistakes") : ""}<h3>Topic accuracy</h3><div class="grid">${
+    `<h1>My progress</h1>${records()}${extras()}${studyStats()}${streakUI()}<div class="box"><div class="row"><b>${total} / 6,000 tried</b><b>${total ? Math.round((100 * (total - w)) / total) : 0}% correct</b></div>${bar(total / 60)}${total - w} correct · ${w} to review<small>${d.days[day()] || 0} attempts today · ${Object.keys(d.days).length} study days</small></div>${w ? btn("page=1;begin(2)", "Retry mistakes") : ""}<h3>Topic accuracy</h3><div class="grid">${
       topics
         .map((a, i) => {
           let [r, w] = stat(i);
@@ -509,40 +535,58 @@ function progress() {
 function render(top = true) {
   document.body.dataset.scale = d.size;
   document.body.className =
-    (d.dark ? "dark " : "") + (deck || (mode >= 0 && !done) ? "studying" : "");
+    (d.dark ? (d.amoled ? "dark black " : "dark ") : "") +
+    (panel || deck || (mode >= 0 && !done) ? "studying" : "");
   app.innerHTML =
     (!storage ? "<p>Storage unavailable. Progress is temporary.</p>" : "") +
-    (deck
-      ? cards()
-      : done
-        ? head() +
-          "<h1>" +
-          session.name +
-          ' complete</h1><div class="box"><h2>' +
-          session.score +
-          " / " +
-          session.list.length +
-          " correct</h2>" +
-          bar((session.score * 100) / session.list.length) +
-          "</div>" +
-          btn("go(3)", "View progress")
-        : mode >= 0
-          ? lesson()
-          : [home, practice, saved, progress][page]());
-  $("nav").innerHTML = pages
+    (panel
+      ? panelView()
+      : deck
+        ? cards()
+        : done
+          ? head() +
+            "<h1>" +
+            session.name +
+            ' complete</h1><div class="box"><h2>' +
+            session.score +
+            " / " +
+            session.list.length +
+            " correct</h2>" +
+            bar((session.score * 100) / session.list.length) +
+            "</div>" +
+            btn("go(3)", "View progress")
+          : mode >= 0
+            ? lesson()
+            : [overview, practice, saved, progress, labMenu, home][page]() +
+              (page === 2 ? libraryTools() : ""));
+  $("nav").innerHTML = ["Home", "Learn", "Terminal", "Practice", "Profile"]
     .map((s, i) =>
       B(
-        "go(" + i + ")",
-        I(["book-open", "zap", "bookmark", "chart-column"][i]) + s,
-        page === i ? "on" : "",
+        "go(" + [0, 5, 4, 1, 3][i] + ")",
+        I(["house", "book-open", "square-terminal", "zap", "chart-column"][i]) +
+          s,
+        page === [0, 5, 4, 1, 3][i] ? "on" : "",
       ),
     )
     .join("");
-  if (mode < 0 && !deck && page === 0 && search) {
+  if (mode < 0 && !deck && page === 5 && search) {
     $(".chips").hidden = true;
     $(".chips").style.display = "none";
   }
-  if ($("input")) $("input").value = query;
+  if ($("#list") && $("input[type=search]"))
+    $("input[type=search]").value = query;
+  if (mode === 0 && !panel && !deck) {
+    document.querySelectorAll(".box code.terminal").forEach((el) => {
+      let b = document.createElement("button");
+      b.className = "link";
+      b.innerHTML = I("copy") + " Copy";
+      b.onclick = () => {
+        copyText(el.textContent);
+        b.textContent = "Copied";
+      };
+      el.after(b);
+    });
+  }
   if ($("#offline") && location.protocol !== "file:") {
     $("#offline").textContent = "Offline setup pending · Use HTTPS";
     if (navigator.serviceWorker)
@@ -554,6 +598,10 @@ function render(top = true) {
   if (top) window.scrollTo(0, 0);
 }
 function back() {
+  if (panel) {
+    closePanel();
+    return true;
+  }
   if (drawer) {
     drawer = false;
     render(false);
@@ -563,7 +611,7 @@ function back() {
     endCards();
     return true;
   }
-  if (search && mode < 0 && page === 0) {
+  if (search && mode < 0 && page === 5) {
     toggleSearch();
     return true;
   }

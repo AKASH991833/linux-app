@@ -15,7 +15,13 @@ function reading() {
         ),
       )
       .join("") +
-    '</div><small>Daily goal · MCQ attempts</small><div class="tabs">' +
+    "</div>" +
+    B(
+      "d.amoled=!d.amoled;d.dark=true;save();render(false)",
+      d.amoled ? "Use soft dark" : "Use AMOLED black",
+      "link",
+    ) +
+    '<small>Daily goal · MCQ attempts</small><div class="tabs">' +
     [5, 10, 20, 30]
       .map((n) =>
         B(
@@ -167,7 +173,7 @@ function endCards() {
   render();
 }
 function dueCount() {
-  return 370 - Object.values(d.due).filter((x) => x.at > Date.now()).length;
+  return 600 - Object.values(d.due).filter((x) => x.at > Date.now()).length;
 }
 function showTopic(i) {
   level = 0;

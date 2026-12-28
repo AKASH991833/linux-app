@@ -1,31 +1,30 @@
-# Linux Prep 2.0
+# Linux Prep 3.0
 
-[Download Android APK](https://github.com/AKASH991833/linux-app/raw/refs/heads/main/downloads/Linux-Prep-2.0.apk) · [SHA-256](downloads/SHA256SUMS)
+[Download the signed Android APK](https://github.com/AKASH991833/linux-app/raw/refs/heads/main/downloads/Linux-Prep-3.0.apk) · [Checksums](downloads/SHA256SUMS)
 
-![Topics, Q&A and a flashcard in the mobile browser](Linux-Prep-2.0.jpg)
+![Mobile browser preview of dashboard, skills lab and interview](Linux-Prep-3.0.jpg)
 
-Linux Prep is an offline Linux system administration study app for Android and the web. Its Android package is in.linuxprep.study. Install it separately from the retired com.akash.linuxapp quiz. The previous quiz's data does not migrate automatically.
+Linux Prep is an offline study app for Linux system administration. The Android package is in.linuxprep.study. Version 3.0 uses the signing certificate of Linux Prep 2.0. Update in place to retain local progress. The older com.akash.linuxapp quiz is a separate app.
 
-## New in 2.0
+## Study paths
 
-- Tap **Aa** to adjust reading size, switch appearance or set a goal of 5, 10, 20 or 30 MCQ attempts per day.
-- Search for a command such as **chmod 640** to open the matching explanation.
-- Study 370 flashcards across 37 topics. Global rounds prefer due cards, then new cards. **Got it** uses intervals of 1, 3, 7 and 14 days. **Review again** keeps a card available immediately. Topic review includes every card in that topic.
-- Keep bookmarks and scores by updating over the signed 1.1 build without uninstalling. The signing certificate was compared with 1.1. Real-device migration remains untested.
+- **Home** has role interview practice, a searchable offline study helper, 30/60/90 day plans and career preparation tips. The helper searches existing lessons and incidents. It does not call an AI service.
+- **Learn** covers 60 topics with English explanations and Hinglish tips. The 600 command or concept examples generate 6,000 practice prompts. Each topic has 20 single prompts, 45 pairs and 35 triples. These are combinations, not 6,000 independently authored questions. Q&A and MCQ share a bank. Review highlighted examples under Saved.
+- **Terminal** simulates a small set of commands in memory. Type help for syntax. Ten guided exercises and ten incident tickets use simulated output and limited validation. Use a real lab VM to practice beyond these commands. No SSH connection or native shell runs. The skills lab adds 100 mode exercises, 100 subnet exercises and 100 LVM calculations.
+- **Practice** has 100 generated papers of 20 questions, a 20-minute limit, optional negative marking, review flags and pause. Quick challenges and flashcards are separate. The interview room has 20 authored prompts across ten categories, spoken prompts where supported, typed answers and models for self-review. Use keyboard dictation for speech input where available.
+- **Profile** shows activity estimates, topic progress, badges and a notebook. The notebook prints via the device print dialog. Export copies private study data as JSON. Store it privately and use Restore to import on another device. A restore replaces notes, bookmarks, study records and saved scores. Appearance settings and unfinished exams are not transferred. There is no automatic cloud sync. Browser storage and app data can be cleared.
+- Calendar reminders require saving the event in your calendar. Update links open GitHub. No background updater or built-in notification service. Android speech, haptics, print and calendar depend on installed device services.
 
+## Web and iPhone
 
-## Android
-Install the supplied self-signed APK on Android 6 or newer with a modern Android System WebView. The APK bundles the web app locally and requests no Internet permission. This build has been signature checked but has not run on physical devices. Older WebViews may not support the layout or JavaScript. Keep the original installed if you need its local progress. Rebuilding with a different signing key requires a different package name or uninstalling the previous app.
+Host the contents of web/ on HTTPS. For local browser development use python -m http.server 8787 --directory web then open http://localhost:8787. On iPhone, open your hosted address in Safari and choose Share → Add to Home Screen. Launch once online and check Profile for cache status before disconnecting. Change the cache version in web/sw.js when updating assets.
 
-## iPhone / web
-Deploy the contents of web/ as a static HTTPS site.  No server-side code or build step is needed. For local development run python -m http.server 8787 --directory web and open http://localhost:8787 on that computer.
-On iPhone, open the hosted URL in Safari, use Share, Add to Home Screen and Add. Launch from the new icon while online, then check Progress for offline readiness. Opening a zip from Files does not install the app. Data stays in the current browser or standalone app storage and may be cleared by the OS. No account or cross-device sync.
-Increment the cache version in sw.js before each deployment.
+## Build
 
-## Study design
-37 topics, 370 base examples, 37 guided study tasks. Each topic contains 20 direct or reverse prompts, 45 pairs and 35 three-part combinations. Q&A and MCQ use the same bank. Difficulty reflects the number of matches required. Tasks are independent. No real commands run inside the app. Use a disposable VM. Some examples require additional software, configured services, admin rights, or specific paths. Do not test on production systems.
+Use JRE 21, Eclipse ECJ 3.38, Android platform 35 and Linux build tools 35. Set SDK to a directory containing ecj-3.38.0.jar, android-35/android.jar and android-15/ (extracted build tools). Export KEYSTORE pointing to your own single-key keystore, PASS for its password, and OUT as an absolute APK output path. Run bash build.sh. Keep signing credentials private. A different signing key cannot update an existing installation.
 
-## Build and verification
-Use JRE 21, Eclipse ECJ 3.38, Android platform 35 and Linux build tools 35. Set SDK to a folder containing ecj-3.38.0.jar, android-35/android.jar and android-15/ (extracted build tools). Export KEYSTORE pointing to your own keystore with one key, PASS for its password, and OUT as an absolute output APK path. Run bash build.sh. No private signing key is included.
-From this directory install Python Playwright and its Chromium browser, then run python test.py. Optionally set CHROME to a Chromium executable path on Linux. Tests cover four unique choices, answer mapping, daily challenge, bookmark, persistence, offline reload with server stopped, and viewport overflow on sample pages. They do not independently validate every technical fact.
-Font and icon licenses are included in web/.
+Android minimum SDK is 23 and a modern System WebView is required. Browser tests are not a physical device compatibility guarantee.
+
+## Verification
+
+From this directory install Python Playwright and its Chromium browser. Optionally set CHROME to the executable path. Run python test.py for 320 and 390 pixel mobile browser tests, choice mapping and offline reload. Run python checks.py for simulated labs, skills calculations, timed exam state, notes, export/restore and highlighting. These checks do not establish the accuracy of every lesson. Font and icon licenses are in web/.
