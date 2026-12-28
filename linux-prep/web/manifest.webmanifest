@@ -1,0 +1,13 @@
+{
+  "name": "Linux Prep · SysAdmin",
+  "short_name": "Linux Prep",
+  "display": "standalone",
+  "scope": "./",
+  "start_url": "./index.html",
+  "background_color": "#ffffff",
+  "theme_color": "#5036eb",
+  "icons": [
+    { "src": "i192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "i512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
