@@ -124,7 +124,8 @@ function examStart() {
   let id = +$("#paper").value,
     seed = id * 9103,
     arr = [];
-  for (let i = 0; i < 20; i++) {
+  const size = +$("#examSize").value;
+  for (let i = 0; i < size; i++) {
     let n = (seed + i * 313) % 6000;
     arr.push(n);
   }
@@ -134,7 +135,7 @@ function examStart() {
     at: 0,
     picks: {},
     flag: {},
-    left: 1200,
+    left: size * 60,
     negative: $("#negative").checked,
   };
   report = false;
@@ -166,7 +167,12 @@ function finishExam() {
   });
   d.days[day()] = (d.days[day()] || 0) + solved + incorrect;
   exam.score = solved - (exam.negative ? 0.25 : 0) * incorrect;
-  d.results.unshift({ id: exam.id, score: exam.score, date: day() });
+  d.results.unshift({
+    id: exam.id,
+    score: exam.score,
+    size: exam.list.length,
+    date: day(),
+  });
   d.results = d.results.slice(0, 100);
   d.exam = null;
   save();
@@ -182,7 +188,9 @@ function examView() {
     (report
       ? "<h2>Score · " +
         exam.score +
-        " / 20</h2><small>Select a number to review your answer.</small>"
+        " / " +
+        exam.list.length +
+        "</h2><small>Select a number to review your answer.</small>"
       : '<div class="row"><b id="timeLeft">' +
         clockText() +
         "</b>" +
@@ -212,7 +220,9 @@ function examView() {
     u.a.name +
     " · " +
     (i + 1) +
-    " / 20</small>" +
+    " / " +
+    exam.list.length +
+    "</small>" +
     promptUI(u) +
     u.options
       .map((v, j) =>
@@ -248,7 +258,7 @@ function examView() {
     '<div class="row">' +
     B("exam.at=Math.max(0,exam.at-1);render()", "Previous", "link") +
     B(
-      "exam.at=(exam.at+1)%20;render()",
+      "exam.at=(exam.at+1)%exam.list.length;render()",
       choice == null && !report ? "Skip →" : "Next →",
       "link",
     ) +
@@ -274,7 +284,7 @@ setInterval(() => {
 function examSetup() {
   return (
     subhead("Timed exam") +
-    '<h1>20 questions · 20 min</h1><p>Pick a mixed paper. Each correct answer earns one point. Skips score zero.</p><select id="paper" class="wide">' +
+    '<h1>Choose your exam</h1><select class="wide" id="examSize" aria-label="Number of questions"><option value="10">10 questions · 10 min</option><option value="20" selected>20 questions · 20 min</option></select><p>Pick a mixed paper. Each correct answer earns one point. Skips score zero.</p><select id="paper" class="wide">' +
     Array.from(
       { length: 100 },
       (_, i) =>
@@ -286,7 +296,15 @@ function examSetup() {
       .slice(0, 10)
       .map(
         (r) =>
-          "<p>Paper " + r.id + " · " + r.score + "/20 · " + r.date + "</p>",
+          "<p>Paper " +
+          r.id +
+          " · " +
+          r.score +
+          "/" +
+          (r.size === 10 ? 10 : 20) +
+          " · " +
+          r.date +
+          "</p>",
       )
       .join("")
   );
@@ -672,6 +690,7 @@ function findHelp(v) {
       .join("") || "Try another command or topic.";
 }
 function panelView() {
+  if (panel === "quizSize") return pickView();
   return {
     drill: drillView,
     lab: consoleUI,
@@ -828,7 +847,7 @@ function streakUI() {
     ["First steps", Object.keys(d.scores).length > 0],
     ["Lab starter", Object.keys(d.labs).length > 0],
     ["Seven days", streak >= 7],
-    ["Exam ace", d.results.some((x) => x.score >= 18)],
+    ["Exam ace", d.results.some((x) => x.score >= (x.size === 10 ? 9 : 18))],
     ["Problem solver", Object.keys(d.units).length >= 10],
   ];
   return (

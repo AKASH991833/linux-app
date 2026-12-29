@@ -5,8 +5,8 @@ with sync_playwright() as p:
   b=getattr(p,engine).launch(**({'executable_path':os.environ.get('CHROME'),'args':['--no-sandbox','--disable-gpu','--single-process','--no-zygote']} if engine=='chromium' else {}))
   c=b.new_context(viewport={'width':w,'height':844},is_mobile=True,has_touch=True)
   a=c.new_page();a.set_default_timeout(4000);a.on('pageerror',lambda e: print(e))
-  server=subprocess.Popen(['python','-m','http.server','8798','--directory','web'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.4)
-  a.goto('http://127.0.0.1:8798/')
+  server=subprocess.Popen(['python','-m','http.server','8812','--directory','web'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.4)
+  a.goto('http://127.0.0.1:8812/')
   a.wait_for_selector('.hero')
   assert a.evaluate("""()=>{let bad=[];for(let i=0;i<6000;i++){let u=question(i);if(u.right<0||new Set(u.options.map(JSON.stringify.bind(JSON))).size!==4||u.options[u.right].join('|')!==u.ids.map(z=>esc(u.a.items[z][+u.reverse])).join('|'))bad.push(i)}return [bad.length,sets.length]}""".replace('JSON.stringify.bind(JSON)','o=>JSON.stringify(o)'))==[0,100]
   def shot(i):
@@ -36,12 +36,34 @@ with sync_playwright() as p:
   a.locator('.tabs button').nth(1).click();shot(1)
   a.locator('[aria-label=Bookmark]').click()
   a.locator('.tabs button').nth(2).click()
+  a.wait_for_timeout(250);shot(6);a.locator(".sizeBtn").first.click()
   a.locator('.opt').nth(a.evaluate('question(200).right')).click()
   a.evaluate('scrollTo(0,0)');a.wait_for_timeout(250);shot(2)
   a.locator('[aria-label=Back]').click();a.locator('nav button').nth(3).click();a.get_by_text("Daily challenge").click()
+  a.locator(".sizeBtn").first.click()
   a.evaluate('()=>{for(let i=0;i<10;i++){choose(0);next()}}');assert 'complete' in a.inner_text('h1')
   a.wait_for_function("navigator.serviceWorker.controller!==null")
   server.terminate();server.wait();a.reload();a.wait_for_selector('.hero')
   assert a.evaluate('d.goal===20 && d.scores[200]===1 && d.marks[200]===1')
   print('offline passed')
+  assert a.evaluate("""()=>{
+    go(5);level=0;openTopic(9);show(2,0);startQuiz(10)
+    let prev=session.list.slice()
+    for(let i=0;i<10;i++){choose((question(session.list[i]).right+1)%4);next()}
+    if(!done||session.missed.length!==10||session.score!==0)return false
+    askSize(3);startQuiz(20)
+    if(new Set([...prev,...session.list]).size!==30)return false
+    for(let i=0;i<20;i++){choose(question(session.list[i]).right);next()}
+    if(!done||session.score!==20)return false
+    go(5);level=3;openTopic(11);show(2,q);startQuiz(20)
+    if(!session.list.every(n=>n>=1165&&n<=1199))return false
+    go(1);askSize(1);startQuiz(20)
+    if(session.list.length!==20)return false
+    go(1);examEntry();document.querySelector('#examSize').value='10';examStart()
+    if(exam.list.length!==10||exam.left!==600)return false
+    closePanel();examEntry();finishExam()
+    if(!app.innerText.includes('0 / 10'))return false
+    go(0);return true
+  }"""
+  )
   b.close()

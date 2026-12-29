@@ -1,17 +1,19 @@
-# Linux Prep 3.0
+# Linux Prep 3.1
 
-[Download the signed Android APK](https://github.com/AKASH991833/linux-app/raw/refs/heads/main/downloads/Linux-Prep-3.0.apk) · [Checksums](downloads/SHA256SUMS)
+[Download the signed Android APK](https://github.com/AKASH991833/linux-app/raw/refs/heads/main/downloads/Linux-Prep-3.1.apk) · [Checksums](downloads/SHA256SUMS)
 
 ![Mobile browser preview of dashboard, skills lab and interview](Linux-Prep-3.0.jpg)
 
-Linux Prep is an offline study app for Linux system administration. The Android package is in.linuxprep.study. Version 3.0 uses the signing certificate of Linux Prep 2.0. Update in place to retain local progress. The older com.akash.linuxapp quiz is a separate app.
+Linux Prep is an offline study app for Linux system administration. The Android package is in.linuxprep.study. Version 3.1 uses the signing certificate of Linux Prep 2.0. Update in place to retain local progress. The older com.akash.linuxapp quiz is a separate app.
 
 ## Study paths
+
+Choose 10 or 20 questions before a topic round, daily challenge, mock or timed exam. Topic practice prioritizes unseen items. At the end review missed answers or retry them. The full Q&A bank remains available for reading.
 
 - **Home** has role interview practice, a searchable offline study helper, 30/60/90 day plans and career preparation tips. The helper searches existing lessons and incidents. It does not call an AI service.
 - **Learn** covers 60 topics with English explanations and Hinglish tips. The 600 command or concept examples generate 6,000 practice prompts. Each topic has 20 single prompts, 45 pairs and 35 triples. These are combinations, not 6,000 independently authored questions. Q&A and MCQ share a bank. Review highlighted examples under Saved.
 - **Terminal** simulates a small set of commands in memory. Type help for syntax. Ten guided exercises and ten incident tickets use simulated output and limited validation. Use a real lab VM to practice beyond these commands. No SSH connection or native shell runs. The skills lab adds 100 mode exercises, 100 subnet exercises and 100 LVM calculations.
-- **Practice** has 100 generated papers of 20 questions, a 20-minute limit, optional negative marking, review flags and pause. Quick challenges and flashcards are separate. The interview room has 20 authored prompts across ten categories, spoken prompts where supported, typed answers and models for self-review. Use keyboard dictation for speech input where available.
+- **Practice** has 100 generated papers with 10 or 20 questions, one minute per question, optional negative marking, review flags and pause. Quick challenges and flashcards are separate. The interview room has 20 authored prompts across ten categories, spoken prompts where supported, typed answers and models for self-review. Use keyboard dictation for speech input where available.
 - **Profile** shows activity estimates, topic progress, badges and a notebook. The notebook prints via the device print dialog. Export copies private study data as JSON. Store it privately and use Restore to import on another device. A restore replaces notes, bookmarks, study records and saved scores. Appearance settings and unfinished exams are not transferred. There is no automatic cloud sync. Browser storage and app data can be cleared.
 - Calendar reminders require saving the event in your calendar. Update links open GitHub. No background updater or built-in notification service. Android speech, haptics, print and calendar depend on installed device services.
 

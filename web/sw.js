@@ -1,4 +1,4 @@
-const cache = "linuxprep-30",
+const cache = "linuxprep-31",
   files = [
     "./",
     "index.html",

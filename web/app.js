@@ -6,6 +6,7 @@ const $ = (s) => document.querySelector(s),
   colors = ["326cea", "ba6800", "7234df", "098965", "dc4655", "0087ac"];
 let d = {
     goal: 10,
+    cursor: {},
     labs: {},
     units: {},
     highlights: {},
@@ -225,6 +226,11 @@ function openTopic(i, resume = false) {
   t = i;
   q = resume || !level ? d.pos[i] || 0 : starts[level];
   mode = resume && d.mode != null ? d.mode : level || resume ? 1 : 0;
+  if (mode === 2) {
+    mode = 1;
+    askSize(3);
+    return;
+  }
   remember();
   render();
 }
@@ -237,6 +243,10 @@ function remember() {
   }
 }
 function show(m, j) {
+  if (m === 2 && !session) {
+    askSize(3);
+    return;
+  }
   mode = m;
   q = j;
   answer = -1;
@@ -348,7 +358,7 @@ function lesson() {
     return (
       html +
       explain(u) +
-      btn("show(2,q)", "Try an MCQ") +
+      btn("askSize(3,q)", "Try an MCQ") +
       `<div class="row">${q ? B("show(1,q-1)", "← Previous", "link") : ""}${q < 99 ? B("show(1,q+1)", "Next question →", "link") : ""}</div>`
     );
   html += u.options
@@ -392,7 +402,19 @@ function choose(i) {
     r = +(question(n).right === i);
   d.scores[n] = r;
   d.days[day()] = (d.days[day()] || 0) + 1;
-  if (session) session.score += r;
+  if (session) {
+    session.score += r;
+    if (!r) session.missed.push({ n, i });
+    if (session.kind === 3) {
+      const pool = sets
+        .map((_, j) => j)
+        .filter((j) => !session.level || info(j) === session.level);
+      d.cursor[t + ":" + session.level] = (pool.indexOf(q) + 1) % pool.length;
+      d.pos[t] = pool[(pool.indexOf(q) + 1) % pool.length];
+      d.last = t;
+      d.mode = 2;
+    }
+  }
   save();
   render(false);
   if ($("#result").getBoundingClientRect().bottom > innerHeight - 80)
@@ -416,23 +438,155 @@ const wrong = () =>
   Object.keys(d.scores)
     .filter((n) => !d.scores[n])
     .map(Number);
-function begin(k) {
+let quizKind = 3,
+  firstQuestion = null,
+  quizLevel = 0;
+function askSize(kind, first = null) {
+  quizKind = kind;
+  firstQuestion = first;
+  quizLevel = kind === 3 && page === 5 && !search ? level : 0;
+  openPanel("quizSize");
+}
+function pickView() {
+  const count = quizKind === 2 ? wrong().length : 100;
+  const title = [
+    "Daily challenge",
+    "Interview mock test",
+    "Review mistakes",
+    topics[t].name,
+  ][quizKind];
+  return (
+    subhead("MCQ practice") +
+    '<div class="sheet quizPick"><small>' +
+    title +
+    "</small><h2>How many questions?</h2><p>Answer one at a time. See your score and review mistakes at the end.</p>" +
+    (quizKind === 3
+      ? '<div class="chips">' +
+        levels
+          .map((x, i) =>
+            B(
+              "quizLevel=" + i + ";render(false)",
+              x,
+              i === quizLevel ? "active" : "",
+            ),
+          )
+          .join("") +
+        "</div>"
+      : "") +
+    (count
+      ? [10, 20]
+          .filter((n) => count > 10 || n === 10)
+          .map((n) =>
+            B(
+              "startQuiz(" + n + ")",
+              '<span class="qty">' +
+                Math.min(n, count) +
+                '</span><span class="grow">' +
+                (count <= n && quizKind === 2
+                  ? "All mistakes"
+                  : n === 10
+                    ? "Quick practice"
+                    : "Full practice") +
+                "<small>" +
+                Math.min(n, count) +
+                " question" +
+                (Math.min(n, count) === 1 ? "" : "s") +
+                "</small></span>" +
+                I("arrow-right"),
+              "item sizeBtn",
+            ),
+          )
+          .join("")
+      : "<p>No mistakes to review yet.</p>") +
+    "</div>"
+  );
+}
+function startQuiz(size) {
+  if (![10, 20].includes(size)) return;
+  const k = quizKind;
   let list = [],
-    name = ["Daily", "Mock", "Retry"][k],
     seed = k
       ? Date.now() >>> 0
       : Math.floor(new Date().setHours(0, 0, 0, 0) / 86400000);
-  if (k === 2) list = wrong();
+  if (k === 3) {
+    const pool = sets
+      .map((_, j) => j)
+      .filter((j) => !quizLevel || info(j) === quizLevel);
+    const pos = d.cursor[t + ":" + quizLevel] || 0;
+    for (let j = 0; j < pool.length; j++)
+      list.push(key(t, pool[(pos + j) % pool.length]));
+    // Prefer unseen questions. Keep the current item first when launched from a Q&A.
+    list = list
+      .filter((n) => d.scores[n] == null)
+      .concat(list.filter((n) => d.scores[n] != null));
+    if (firstQuestion !== null && pool.includes(firstQuestion)) {
+      const n = key(t, firstQuestion);
+      list = [n, ...list.filter((x) => x !== n)];
+    }
+    list = list.slice(0, size);
+  } else if (k === 2) list = wrong().slice(0, size);
   else
-    while (list.length < (k ? 25 : 10)) {
+    while (list.length < size) {
       seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      let n = seed % 6000;
+      const n = seed % 6000;
       if (!list.includes(n)) list.push(n);
     }
+  startRound(list, k);
+}
+function startRound(list, k) {
   if (!list.length) return;
+  panel = "";
   drawer = false;
-  session = { name, list, at: 0, score: 0 };
+  done = false;
+  session = {
+    name: ["Daily", "Mock", "Retry", "MCQ"][k],
+    list,
+    at: 0,
+    score: 0,
+    missed: [],
+    kind: k,
+    level: quizLevel,
+  };
   loadSession();
+}
+function roundSummary() {
+  const s = session;
+  return (
+    head() +
+    "<h1>" +
+    s.name +
+    ' complete</h1><div class="box"><h2>' +
+    s.score +
+    " / " +
+    s.list.length +
+    " correct</h2>" +
+    bar((s.score * 100) / s.list.length) +
+    "<b>" +
+    Math.round((s.score * 100) / s.list.length) +
+    "% accuracy</b></div>" +
+    (s.kind === 3 ? btn("askSize(3)", "Choose next set") : "") +
+    (s.missed.length
+      ? btn("startRound(session.missed.map(x=>x.n),2)", "Retry mistakes") +
+        "<h3>Review answers</h3>" +
+        s.missed
+          .map(({ n, i }) => {
+            let u = question(n);
+            return (
+              '<div class="box"><small>' +
+              u.a.name +
+              "</small><b>" +
+              u.prompts.join(" · ") +
+              '</b><p class="box bad">You chose<br>' +
+              u.options[i].join("<br>") +
+              '</p><p class="box ok">Correct answer<br>' +
+              u.options[u.right].join("<br>") +
+              "</p></div>"
+            );
+          })
+          .join("")
+      : '<div class="box ok">All answers correct!</div>') +
+    btn("go(3)", "View progress")
+  );
 }
 function practice() {
   return (
@@ -443,7 +597,7 @@ function practice() {
       "clock-3",
       2,
       d.exam ? "Resume exam" : "Timed exam",
-      "100 papers · 20 questions each",
+      "100 papers · 10 or 20 questions",
     ) +
     item(
       "openPanel('interview')",
@@ -455,21 +609,21 @@ function practice() {
     item("go(2)", "bookmark", 0, "Saved questions", "Review bookmarks") +
     item("openDrill(0)", "layers", 3, "Skills lab", "300 graded exercises") +
     item(
-      "begin(0)",
+      "askSize(0)",
       "calendar-days",
       0,
       "Daily challenge",
-      "10 questions · New set each day",
+      "10 or 20 questions · Daily set",
     ) +
     item(
-      "begin(1)",
+      "askSize(1)",
       "graduation-cap",
       2,
       "Interview mock test",
-      "25 mixed questions",
+      "10 or 20 mixed questions",
     ) +
     item(
-      "begin(2)",
+      "askSize(2)",
       "refresh-cw",
       4,
       "Review mistakes",
@@ -511,7 +665,7 @@ function progress() {
     w = wrong().length;
   return (
     head() +
-    `<h1>My progress</h1>${records()}${extras()}${studyStats()}${streakUI()}<div class="box"><div class="row"><b>${total} / 6,000 tried</b><b>${total ? Math.round((100 * (total - w)) / total) : 0}% correct</b></div>${bar(total / 60)}${total - w} correct · ${w} to review<small>${d.days[day()] || 0} attempts today · ${Object.keys(d.days).length} study days</small></div>${w ? btn("page=1;begin(2)", "Retry mistakes") : ""}<h3>Topic accuracy</h3><div class="grid">${
+    `<h1>My progress</h1>${records()}${extras()}${studyStats()}${streakUI()}<div class="box"><div class="row"><b>${total} / 6,000 tried</b><b>${total ? Math.round((100 * (total - w)) / total) : 0}% correct</b></div>${bar(total / 60)}${total - w} correct · ${w} to review<small>${d.days[day()] || 0} attempts today · ${Object.keys(d.days).length} study days</small></div>${w ? btn("page=1;askSize(2)", "Retry mistakes") : ""}<h3>Topic accuracy</h3><div class="grid">${
       topics
         .map((a, i) => {
           let [r, w] = stat(i);
@@ -544,17 +698,7 @@ function render(top = true) {
       : deck
         ? cards()
         : done
-          ? head() +
-            "<h1>" +
-            session.name +
-            ' complete</h1><div class="box"><h2>' +
-            session.score +
-            " / " +
-            session.list.length +
-            " correct</h2>" +
-            bar((session.score * 100) / session.list.length) +
-            "</div>" +
-            btn("go(3)", "View progress")
+          ? roundSummary()
           : mode >= 0
             ? lesson()
             : [overview, practice, saved, progress, labMenu, home][page]() +
@@ -569,7 +713,7 @@ function render(top = true) {
       ),
     )
     .join("");
-  if (mode < 0 && !deck && page === 5 && search) {
+  if (mode < 0 && !panel && !deck && page === 5 && search) {
     $(".chips").hidden = true;
     $(".chips").style.display = "none";
   }
