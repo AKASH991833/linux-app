@@ -21,6 +21,17 @@ function reading() {
       d.amoled ? "Use soft dark" : "Use AMOLED black",
       "link",
     ) +
+    '<small>Line spacing</small><div class="tabs">' +
+    [1.4, 1.6, 1.9]
+      .map((v, i) =>
+        B(
+          "d.spacing=" + v + ";save();render(false)",
+          ["Compact", "Normal", "Relaxed"][i],
+          v === d.spacing ? "active" : "",
+        ),
+      )
+      .join("") +
+    '</div><small>Display name</small><div class="row"><input id="displayName" maxlength="26" placeholder="Your name"><button class="link" onclick="studyName()">Save</button></div>' +
     '<small>Daily goal · MCQ attempts</small><div class="tabs">' +
     [5, 10, 20, 30]
       .map((n) =>
@@ -116,6 +127,7 @@ function rate(yes) {
   d.due[n] = { stage, at: Date.now() + [0, 1, 3, 7, 14][stage] * 86400000 };
   deck.known += Number(yes);
   deck.i++;
+  if (deck.i === deck.list.length) credit("lab");
   flipped = false;
   save();
   render();

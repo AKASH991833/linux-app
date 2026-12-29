@@ -1,10 +1,18 @@
-# Linux Prep 3.1
+# Linux Prep 4.0
 
-[Download the signed Android APK](https://github.com/AKASH991833/linux-app/raw/refs/heads/main/downloads/Linux-Prep-3.1.apk) · [Checksums](downloads/SHA256SUMS)
+[Download the signed Android APK](https://github.com/AKASH991833/linux-app/raw/refs/heads/main/downloads/Linux-Prep-4.0.apk) · [Checksums](downloads/SHA256SUMS)
 
-![Mobile browser preview of dashboard, skills lab and interview](Linux-Prep-3.0.jpg)
+![Mobile browser preview of dashboard, reading view and quiz setup](Linux-Prep-4.0.jpg)
 
-Linux Prep is an offline study app for Linux system administration. The Android package is in.linuxprep.study. Version 3.1 uses the signing certificate of Linux Prep 2.0. Update in place to retain local progress. The older com.akash.linuxapp quiz is a separate app.
+Linux Prep is an offline study app for Linux system administration. The Android package is in.linuxprep.study. Version 4.0 uses the signing certificate of Linux Prep 3.1. Update in place to retain local progress. The older com.akash.linuxapp quiz is a separate app.
+
+## What changed in 4.0
+
+- A weekly activity tracker and daily plan link the current lesson to practice. Change the display name, text size and line spacing in Aa. The 25/5 focus timer uses the device clock and does not send background alarms.
+- The 60 topics now present ten short example-based lessons each. Mark a lesson read to advance. Review the topic's spoken interview question and compare your answer to a model response and a Hindi takeaway. These 60 prompts complement the 20 role prompts. Ten selected topics compare common RHEL and Ubuntu configurations.
+- Pick a 10 or 20 question practice set. Select unseen or previously missed items, shuffle, set a time limit, optionally deduct a quarter point per error and choose when to show explanations. Expert selects the final 20 existing advanced matching items. Hindi instructions help with question format. The technical content remains primarily English with Hinglish notes.
+- Post-round review separates accuracy on attempted questions from overall points. Retry incorrect or skipped items. The separate timed exam mode retains pause and review flags.
+- The release has been tested in mobile Chromium layouts. No physical-device upgrade test was performed.
 
 ## Study paths
 

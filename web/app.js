@@ -6,6 +6,17 @@ const $ = (s) => document.querySelector(s),
   colors = ["326cea", "ba6800", "7234df", "098965", "dc4655", "0087ac"];
 let d = {
     goal: 10,
+    viva: {},
+    nickname: "Akash",
+    activity: {},
+    lesson: {},
+    read: {},
+    spacing: 1.6,
+    explainNow: true,
+    timed: false,
+    shuffle: false,
+    hindi: false,
+    penalty: false,
     cursor: {},
     labs: {},
     units: {},
@@ -340,16 +351,8 @@ function lesson() {
     (s
       ? ""
       : `<div class="tabs">${tabs.map((l, i) => B("show(" + i + ",q)", l, mode === i ? "active" : "")).join("")}</div>`);
-  if (!mode)
-    return (
-      html +
-      `<details class="box"><summary>My study notes</summary><textarea placeholder="Notes for this topic" maxlength="5000" oninput="d.memo[t]=this.value;save()">${esc(d.memo[t] || "")}</textarea></details>` +
-      studyTools(t) +
-      learn(a).replace(
-        "<h3>10 key examples",
-        btn("startCards(t)", "Review this topic") + "<h3>10 key examples",
-      )
-    );
+  if (!mode) return html + miniLesson(a);
+  if (s) html += sessionTools(u);
   html +=
     `<div class="row"><span class="pill soft">${levels[info(q)]}</span>${s ? "<b>" + s.name + " · " + (s.at + 1) + " / " + s.list.length + "</b>" : '<select aria-label="Jump to question" onchange="show(mode,+this.value)">' + sets.map((_, j) => '<option value="' + j + '" ' + (q === j ? "selected" : "") + ">Question " + (j + 1) + " / 100</option>").join("") + "</select>"}</div>` +
     bar(s ? ((s.at + 1) * 100) / s.list.length : q + 1) +
@@ -366,7 +369,7 @@ function lesson() {
       B(
         "choose(" + i + ")",
         `<span class="letter">${"ABCD"[i]}</span><span class="grow">${v.map((o) => (n === 200 ? o.split(" ")[1] : u.reverse ? o : "<code>" + o + "</code>")).join("<br>")}</span>` +
-          (answer < 0
+          (answer < 0 || !d.explainNow
             ? ""
             : i === u.right
               ? I("circle-check")
@@ -374,11 +377,34 @@ function lesson() {
                 ? I("x")
                 : ""),
         "item opt " +
-          (answer < 0 ? "" : i === u.right ? "ok" : i === answer ? "bad" : ""),
+          (answer < 0
+            ? ""
+            : !d.explainNow
+              ? i === answer
+                ? "chosen"
+                : ""
+              : i === u.right
+                ? "ok"
+                : i === answer
+                  ? "bad"
+                  : ""),
       ),
     )
     .join("");
-  if (answer >= 0)
+  if (s && answer < 0)
+    html += B(
+      "next()",
+      s.at === s.list.length - 1 ? "Skip & finish" : "Skip question →",
+      "link",
+    );
+  if (answer >= 0 && !d.explainNow)
+    html +=
+      '<div id="result" class="box">Answer saved</div>' +
+      btn(
+        "next()",
+        s && s.at === s.list.length - 1 ? "View score" : "Next question",
+      );
+  if (answer >= 0 && d.explainNow)
     html +=
       `<div id="result" role="status" class="box ${answer === u.right ? "ok" : "bad"}"><b>${I(answer === u.right ? "circle-check" : "circle-alert")} ${answer === u.right ? "Correct!" : "Correct answer · " + "ABCD"[u.right]}</b><div class="answer">${n === 200 ? "6 = read + write, 4 = read, 0 = no access." : u.ids.map((i) => esc(a.items[i][0]) + " → " + esc(a.items[i][1])).join("<br>")}</div></div>` +
       btn(
@@ -396,19 +422,28 @@ function lesson() {
   return html;
 }
 function choose(i) {
-  if (answer >= 0) return;
+  if (answer >= 0 || done) return;
+  if (session && session.deadline && Date.now() >= session.deadline) {
+    finishQuiz();
+    return;
+  }
   answer = i;
   let n = key(t, q),
     r = +(question(n).right === i);
   d.scores[n] = r;
   d.days[day()] = (d.days[day()] || 0) + 1;
   if (session) {
+    session.picks[n] = i;
     session.score += r;
     if (!r) session.missed.push({ n, i });
     if (session.kind === 3) {
       const pool = sets
         .map((_, j) => j)
-        .filter((j) => !session.level || info(j) === session.level);
+        .filter(
+          (j) =>
+            !session.level ||
+            (session.level === 4 ? j >= 80 : info(j) === session.level),
+        );
       d.cursor[t + ":" + session.level] = (pool.indexOf(q) + 1) % pool.length;
       d.pos[t] = pool[(pool.indexOf(q) + 1) % pool.length];
       d.last = t;
@@ -417,14 +452,16 @@ function choose(i) {
   }
   save();
   render(false);
-  if ($("#result").getBoundingClientRect().bottom > innerHeight - 80)
+  if (
+    $("#result") &&
+    $("#result").getBoundingClientRect().bottom > innerHeight - 80
+  )
     $("#result").scrollIntoView({ block: "center" });
 }
 function next() {
   if (session) {
     if (++session.at === session.list.length) {
-      done = true;
-      render();
+      finishQuiz();
     } else loadSession();
   } else if (q === 99) go(3);
   else show(2, q + 1);
@@ -445,93 +482,9 @@ function askSize(kind, first = null) {
   quizKind = kind;
   firstQuestion = first;
   quizLevel = kind === 3 && page === 5 && !search ? level : 0;
+  quizSize = 10;
+  filterMode = "all";
   openPanel("quizSize");
-}
-function pickView() {
-  const count = quizKind === 2 ? wrong().length : 100;
-  const title = [
-    "Daily challenge",
-    "Interview mock test",
-    "Review mistakes",
-    topics[t].name,
-  ][quizKind];
-  return (
-    subhead("MCQ practice") +
-    '<div class="sheet quizPick"><small>' +
-    title +
-    "</small><h2>How many questions?</h2><p>Answer one at a time. See your score and review mistakes at the end.</p>" +
-    (quizKind === 3
-      ? '<div class="chips">' +
-        levels
-          .map((x, i) =>
-            B(
-              "quizLevel=" + i + ";render(false)",
-              x,
-              i === quizLevel ? "active" : "",
-            ),
-          )
-          .join("") +
-        "</div>"
-      : "") +
-    (count
-      ? [10, 20]
-          .filter((n) => count > 10 || n === 10)
-          .map((n) =>
-            B(
-              "startQuiz(" + n + ")",
-              '<span class="qty">' +
-                Math.min(n, count) +
-                '</span><span class="grow">' +
-                (count <= n && quizKind === 2
-                  ? "All mistakes"
-                  : n === 10
-                    ? "Quick practice"
-                    : "Full practice") +
-                "<small>" +
-                Math.min(n, count) +
-                " question" +
-                (Math.min(n, count) === 1 ? "" : "s") +
-                "</small></span>" +
-                I("arrow-right"),
-              "item sizeBtn",
-            ),
-          )
-          .join("")
-      : "<p>No mistakes to review yet.</p>") +
-    "</div>"
-  );
-}
-function startQuiz(size) {
-  if (![10, 20].includes(size)) return;
-  const k = quizKind;
-  let list = [],
-    seed = k
-      ? Date.now() >>> 0
-      : Math.floor(new Date().setHours(0, 0, 0, 0) / 86400000);
-  if (k === 3) {
-    const pool = sets
-      .map((_, j) => j)
-      .filter((j) => !quizLevel || info(j) === quizLevel);
-    const pos = d.cursor[t + ":" + quizLevel] || 0;
-    for (let j = 0; j < pool.length; j++)
-      list.push(key(t, pool[(pos + j) % pool.length]));
-    // Prefer unseen questions. Keep the current item first when launched from a Q&A.
-    list = list
-      .filter((n) => d.scores[n] == null)
-      .concat(list.filter((n) => d.scores[n] != null));
-    if (firstQuestion !== null && pool.includes(firstQuestion)) {
-      const n = key(t, firstQuestion);
-      list = [n, ...list.filter((x) => x !== n)];
-    }
-    list = list.slice(0, size);
-  } else if (k === 2) list = wrong().slice(0, size);
-  else
-    while (list.length < size) {
-      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-      const n = seed % 6000;
-      if (!list.includes(n)) list.push(n);
-    }
-  startRound(list, k);
 }
 function startRound(list, k) {
   if (!list.length) return;
@@ -540,6 +493,10 @@ function startRound(list, k) {
   done = false;
   session = {
     name: ["Daily", "Mock", "Retry", "MCQ"][k],
+    picks: {},
+    started: Date.now(),
+    deadline: d.timed ? Date.now() + 60000 * list.length : 0,
+    penalty: d.penalty,
     list,
     at: 0,
     score: 0,
@@ -548,45 +505,6 @@ function startRound(list, k) {
     level: quizLevel,
   };
   loadSession();
-}
-function roundSummary() {
-  const s = session;
-  return (
-    head() +
-    "<h1>" +
-    s.name +
-    ' complete</h1><div class="box"><h2>' +
-    s.score +
-    " / " +
-    s.list.length +
-    " correct</h2>" +
-    bar((s.score * 100) / s.list.length) +
-    "<b>" +
-    Math.round((s.score * 100) / s.list.length) +
-    "% accuracy</b></div>" +
-    (s.kind === 3 ? btn("askSize(3)", "Choose next set") : "") +
-    (s.missed.length
-      ? btn("startRound(session.missed.map(x=>x.n),2)", "Retry mistakes") +
-        "<h3>Review answers</h3>" +
-        s.missed
-          .map(({ n, i }) => {
-            let u = question(n);
-            return (
-              '<div class="box"><small>' +
-              u.a.name +
-              "</small><b>" +
-              u.prompts.join(" · ") +
-              '</b><p class="box bad">You chose<br>' +
-              u.options[i].join("<br>") +
-              '</p><p class="box ok">Correct answer<br>' +
-              u.options[u.right].join("<br>") +
-              "</p></div>"
-            );
-          })
-          .join("")
-      : '<div class="box ok">All answers correct!</div>') +
-    btn("go(3)", "View progress")
-  );
 }
 function practice() {
   return (
@@ -687,6 +605,7 @@ function progress() {
   );
 }
 function render(top = true) {
+  document.body.style.setProperty("--spacing", d.spacing);
   document.body.dataset.scale = d.size;
   document.body.className =
     (d.dark ? (d.amoled ? "dark black " : "dark ") : "") +

@@ -174,6 +174,7 @@ function finishExam() {
     date: day(),
   });
   d.results = d.results.slice(0, 100);
+  credit("quiz");
   d.exam = null;
   save();
   render();
@@ -319,26 +320,9 @@ function examEntry() {
 }
 
 function overview() {
-  let a = d.last,
-    score = stat(a),
-    today = d.days[day()] || 0;
+  const a = d.last;
   return (
-    head() +
-    '<div class="eyebrow">SYSTEM ADMINISTRATION</div><h1>Learn Linux</h1>' +
-    B(
-      "openTopic(" + a + ",true)",
-      "<div><small>" +
-        (d.pos[a] != null ? "Continue learning" : "Start a lesson") +
-        "</small><b>" +
-        topics[a].name +
-        "</b><small>" +
-        score.reduce((x, y) => x + y) +
-        ' of 100 questions</small><i class="track"><i style="width:' +
-        (score[0] + score[1]) +
-        '%"></i></i></div><img src="tux.webp" alt="">',
-      "hero",
-    ) +
-    toolsRow() +
+    hub() +
     '<div class="row"><h2>Study studio</h2>' +
     B("go(5)", "All 60 topics " + I("chevron-right"), "link") +
     '</div><div class="tiles">' +
@@ -549,6 +533,33 @@ function restore() {
       }
       clean[k] = dest;
     }
+    for (const k of ["read", "lesson", "viva", "activity"]) {
+      if (v[k] == null) continue;
+      const out = {};
+      for (const [id, x] of Object.entries(v[k])) {
+        if (k === "activity") {
+          if (
+            !/^[A-Za-z]{3} [A-Za-z]{3} \d\d \d{4}$/.test(id) ||
+            typeof x !== "object" ||
+            !x
+          )
+            throw Error();
+          out[id] = { learn: !!x.learn, lab: !!x.lab, quiz: !!x.quiz };
+          continue;
+        }
+        if (!/^(0|[1-9]\d*)$/.test(id) || +id >= (k === "read" ? 600 : 60))
+          throw Error();
+        if (k === "read" && x !== 1) throw Error();
+        if (k === "lesson" && (!Number.isInteger(x) || x < 0 || x > 9))
+          throw Error();
+        if (k === "viva" && (typeof x !== "string" || x.length > 2000))
+          throw Error();
+        out[id] = x;
+      }
+      clean[k] = out;
+    }
+    if (Number.isInteger(v.last) && v.last >= 0 && v.last < 60)
+      clean.last = v.last;
     if (
       Array.isArray(v.results) &&
       v.results.every(
@@ -690,6 +701,7 @@ function findHelp(v) {
       .join("") || "Try another command or topic.";
 }
 function panelView() {
+  if (panel === "focus") return focusView();
   if (panel === "quizSize") return pickView();
   return {
     drill: drillView,
@@ -1053,6 +1065,8 @@ function highlight(e) {
   let n = t * 10 + Number(e.dataset.index);
   if (d.highlights[n]) delete d.highlights[n];
   else d.highlights[n] = 1;
+  if (e.closest(".row") && $(".lessonBody"))
+    $(".lessonBody").classList.toggle("highlighted", !!d.highlights[n]);
   e.parentElement.classList.toggle("highlighted", !!d.highlights[n]);
   e.textContent = d.highlights[n] ? "Unhighlight" : "Highlight";
   save();

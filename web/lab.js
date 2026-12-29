@@ -90,8 +90,8 @@ const basics = [
   ],
   [
     "Group access",
-    "Create team.txt. Set owner read/write, group read only and no other access. Verify.",
-    "touch team.txt|chmod 640 team.txt|ls -l",
+    "Create notes.txt. Set owner read/write, group read only and no other access. Verify.",
+    "touch notes.txt|chmod 640 notes.txt|ls -l",
   ],
   [
     "Copy a file",
@@ -287,7 +287,7 @@ function stepValid(line) {
   let target =
     homeDir +
     "/" +
-    ["", "", "notes.txt", "notes.txt", "team.txt", "backup", "", "guide"][lab];
+    ["", "", "notes.txt", "notes.txt", "notes.txt", "backup", "", "guide"][lab];
   if (lab === 1 || lab === 6) {
     let path = homeDir + (lab === 1 ? "/project" : "/lab/logs");
     return step ? cwd === path : fs.get(path)?.dir;
@@ -318,6 +318,7 @@ function execute() {
       tip = false;
       if (step === steps.length) {
         d.labs[lab] = 1;
+        credit("lab");
         save();
       }
     }
