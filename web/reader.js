@@ -387,7 +387,7 @@ function pad(u, examMode = false) {
   let padButtons = [0, 1, 2, 3]
     .map((i) => {
       let cls = selected === i ? "selected" : "";
-      if (locked && d.explainNow)
+      if (locked && (session?.explain ?? d.explainNow))
         cls = i === u.right ? "ok" : selected === i ? "bad" : "";
       return (
         '<button class="key ' +
@@ -400,7 +400,7 @@ function pad(u, examMode = false) {
         (examMode ? "selectExam(" + i + ")" : "choose(" + i + ")") +
         '">' +
         labels[i] +
-        (locked && d.explainNow
+        (locked && (session?.explain ?? d.explainNow)
           ? i === u.right
             ? " ✓"
             : i === selected
@@ -435,7 +435,7 @@ function pad(u, examMode = false) {
     B("flipHand()", d.leftHand ? "Left hand" : "Right hand", "swap") +
     (examMode
       ? B("flagExam()", exam.flag[exam.at] ? "Unflag" : "Flag", "swap")
-      : locked && d.explainNow
+      : locked && (session?.explain ?? d.explainNow)
         ? B("showWhy()", "Explain", "swap")
         : B(
             "mark(key(t,q))",
@@ -485,7 +485,7 @@ function showWhy() {
 }
 function practiceQuestion(u) {
   let selected = answer,
-    visible = selected >= 0 && d.explainNow;
+    visible = selected >= 0 && (session?.explain ?? d.explainNow);
   return (
     '<div class="quizBody">' +
     promptUI(u) +

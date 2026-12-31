@@ -1,10 +1,17 @@
-# Linux Prep 5.0
+# Linux Prep 5.1
 
-[Download the signed Android APK](https://github.com/AKASH991833/linux-app/raw/refs/heads/main/downloads/Linux-Prep-5.0.apk) · [Checksums](downloads/SHA256SUMS)
+[Download the signed Android APK](https://github.com/AKASH991833/linux-app/raw/refs/heads/main/downloads/Linux-Prep-5.1.apk) · [Checksums](downloads/SHA256SUMS)
 
-![Mobile browser preview of quiz setup, score and corrections](Linux-Prep-5.0.jpg)
+![Mobile browser preview of quiz pause, resume and topic revision](Linux-Prep-5.1.jpg)
 
-Linux Prep is an offline study app for Linux system administration. The Android package is in.linuxprep.study. Version 5.0 uses the signing certificate of Linux Prep 4.1. Update in place to retain local progress. The older com.akash.linuxapp quiz is a separate app.
+Linux Prep is an offline study app for Linux system administration. The Android package is in.linuxprep.study. Version 5.1 uses the signing certificate of Linux Prep 5.0. Update in place to retain local progress. The older com.akash.linuxapp quiz is a separate app.
+
+## What changed in 5.1
+
+- Continue the most recent unfinished quiz on Home or choose from the latest three on Practice. Your current question and answers are saved on this device. Selecting Pause or Back freezes a practice timer. Closing the app without pausing leaves the deadline active.
+- Practice → Topic revision ranks topics by the number of outstanding mistakes. Choose a topic and the number of questions to retry. A correct retry clears that mistake.
+- Practice → Quiz history lets you practise questions skipped in earlier rounds.
+- Run resume_checks.py alongside the existing checks to verify reload, timer expiry, scoring and retries in Chromium.
 
 ## What changed in 5.0
 

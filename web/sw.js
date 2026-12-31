@@ -1,9 +1,10 @@
-const cache = "linuxprep-50",
+const cache = "linuxprep-51",
   files = [
     "./",
     "index.html",
     "icons.js",
     "app.js",
+    "resume.js",
     "reader.js",
     "reader.css",
     "glass.css",

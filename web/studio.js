@@ -716,6 +716,7 @@ function findHelp(v) {
       .join("") || "Try another command or topic.";
 }
 function panelView() {
+  if (panel === "revision") return revisionView();
   if (panel === "focus") return focusView();
   if (panel === "history") return quizHistory();
   if (panel === "quizSize") return pickView();

@@ -5,8 +5,8 @@ with sync_playwright() as p:
   b=getattr(p,engine).launch(**({'executable_path':os.environ.get('CHROME'),'args':['--no-sandbox','--disable-gpu','--single-process','--no-zygote']} if engine=='chromium' else {}))
   c=b.new_context(viewport={'width':w,'height':844},is_mobile=True,has_touch=True)
   a=c.new_page();a.set_default_timeout(4000);a.on('pageerror',lambda e: print(e))
-  server=subprocess.Popen(['python','-m','http.server','8843','--directory','web'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.4)
-  a.goto('http://127.0.0.1:8843/')
+  server=subprocess.Popen(['python','-m','http.server','8851','--directory','web'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1.5)
+  a.goto('http://127.0.0.1:8851/')
   a.wait_for_selector('.hero')
   assert a.evaluate("""()=>{let bad=[];for(let i=0;i<6000;i++){let u=question(i);if(u.right<0||new Set(u.options.map(JSON.stringify.bind(JSON))).size!==4||u.options[u.right].join('|')!==u.ids.map(z=>esc(u.a.items[z][+u.reverse])).join('|'))bad.push(i)}return [bad.length,sets.length]}""".replace('JSON.stringify.bind(JSON)','o=>JSON.stringify(o)'))==[0,100]
   def shot(i):

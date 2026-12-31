@@ -317,3 +317,26 @@ body.glass {
     padding-bottom: calc(170px + env(safe-area-inset-bottom));
   }
 }
+.resumeList {
+  margin: 8px 0 16px;
+}
+.resumeList .item {
+  margin-bottom: 9px;
+}
+.resumeList h2 {
+  font-size: 1.15em;
+}
+.quizInfo .pauseQuiz {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 15px;
+  color: var(--ink);
+  background: var(--soft);
+  border: 1px solid var(--line);
+  font-size: 13px;
+}
+.thumb .quizInfo {
+  margin-top: 6px;
+  flex-wrap: wrap;
+  gap: 5px;
+}

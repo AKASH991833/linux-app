@@ -1,0 +1,46 @@
+from playwright.sync_api import sync_playwright
+import os,pathlib
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=os.getenv('CHROME'),args=['--no-sandbox','--disable-gpu','--single-process','--no-zygote'])
+ a=b.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True)
+ errors=[]
+ a.on("pageerror",lambda e:errors.append(str(e)))
+ a.on("dialog",lambda e:e.accept())
+ a.goto(pathlib.Path('web/index.html').resolve().as_uri())
+ a.set_default_timeout(2500)
+ def shot(n):
+  a.evaluate('document.fonts.ready.then(()=>true)')
+  a.screenshot(path='/tmp/studio'+n+'.png')
+ def js(x):return a.evaluate(x)
+ js("d.timed=true;topicQuiz(2);startQuiz(8);choose(question(200).right);next();choose((question(201).right+1)%4)")
+ a.wait_for_timeout(400);shot("answered51")
+ a.locator(".pauseQuiz").click()
+ left=js("d.pending[0].left")
+ assert left>450000
+ a.reload()
+ a.wait_for_timeout(360);shot("continue51")
+ a.locator(".resumeList button.item").first.click()
+ assert js("session.at===1&&session.score===1&&answer===session.picks[201]&&session.missed.length===1")
+ assert js("session.deadline-Date.now()")>=left-2500
+ js("choose(question(201).right);next()")
+ assert js("session.score===1 && session.missed.length===1")
+ a.reload()
+ js("continueRound(0)")
+ assert js("answer===-1&&session.at===2")
+ js("finishQuiz();go(1);openPanel('history');historyAt=0;render()")
+ assert js("!d.pending.length&&d.rounds[0].points===1")
+ a.get_by_text('Practice skipped',exact=False).first.click()
+ assert js("session.list.length===6&&!session.list.includes(201)")
+ js("go(1);d.scores[305]=0;d.scores[207]=0;d.scores[805]=0;openPanel('revision')")
+ a.wait_for_timeout(360);shot("revise51")
+ a.locator(".item").first.click()
+ a.locator("#startSet").click()
+ assert js("session.list.length===2&&session.list.every(n=>[201,207].includes(n))")
+ js("choose(question(session.list[0]).right);next();choose(question(session.list[1]).right);next()")
+ assert js("!wrong().includes(201)&&!wrong().includes(207)")
+ js("go(1);askSize(0);startQuiz(8);session.deadline=Date.now()-10;checkpoint()")
+ a.reload()
+ js("continueRound(0)")
+ assert js("done&&session.skips.length===8")
+ assert not errors,errors
+ print('Pause, reload, score lock, timed expiry, skipped history and revision passed')

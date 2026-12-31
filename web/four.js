@@ -60,6 +60,7 @@ function hub() {
       `<div><small>${d.pos[a] != null ? "Continue learning" : "Start learning"}</small><b>${name}</b><small>Lesson ${i + 1} of 10 · ${doneCount * 10}%</small><i class="track"><i style="width:${doneCount * 10}%"></i></i><span>${d.pos[a] != null ? "Resume" : "Start"} ${I("arrow-right")}</span></div><img src="tux.webp" alt="">`,
       "hero hero4",
     ) +
+    continueList(true) +
     `<div class="row planTitle"><h2>Today’s plan</h2><b>${completed} / 3</b></div>` +
     taskButton(
       "visit(" + a + ")",
@@ -474,6 +475,7 @@ function finishQuiz() {
   s.skips = s.list.filter((n) => s.picks[n] == null);
   s.points = s.score - (s.penalty ? s.missed.length * 0.25 : 0);
   reviewPage = 0;
+  d.pending = (d.pending || []).filter((x) => x.uid !== s.uid);
   rememberRound(s.name, s.list, s.picks, s.points);
   done = true;
   drawer = false;
@@ -748,6 +750,9 @@ function quizHistory() {
     subhead("Score · " + s.points + " / " + s.list.length) +
     B("historyAt=-1;render()", "All rounds", "link") +
     (misses.length ? btn("retryHistory()", "Retry mistakes") : "") +
+    (s.list.some((n) => s.picks[n] == null)
+      ? btn("retrySkippedHistory()", "Practice skipped")
+      : "") +
     reviewAnswers(s.list, s.picks)
   );
 }
@@ -757,6 +762,14 @@ function retryHistory() {
     s.list.filter(
       (n) => s.picks[n] != null && question(n).right !== s.picks[n],
     ),
+    2,
+  );
+}
+
+function retrySkippedHistory() {
+  const s = d.rounds[historyAt];
+  startRound(
+    s.list.filter((n) => s.picks[n] == null),
     2,
   );
 }

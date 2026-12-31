@@ -230,6 +230,7 @@ function toggleSearch() {
   if (search) $("input").focus();
 }
 function go(i) {
+  checkpoint(true);
   panel = "";
   deck = null;
   drawer = false;
@@ -371,7 +372,9 @@ function lesson() {
     (s.at + 1) +
     " / " +
     s.list.length +
-    "</b></div>" +
+    "</b>" +
+    B("go(1)", "Pause", "pauseQuiz") +
+    "</div>" +
     bar(((s.at + 1) * 100) / s.list.length) +
     practiceQuestion(u)
   );
@@ -405,7 +408,7 @@ function choose(i) {
       d.mode = 2;
     }
   }
-  save();
+  checkpoint();
   render(false);
   if (
     $("#result") &&
@@ -431,6 +434,7 @@ function next() {
 function loadSession() {
   let n = session.list[session.at];
   t = Math.floor(n / 100);
+  checkpoint();
   show(2, n % 100);
 }
 const wrong = () =>
@@ -454,6 +458,8 @@ function startRound(list, k) {
   drawer = false;
   done = false;
   session = {
+    uid: Date.now() + "-" + Math.random(),
+    explain: d.explainNow,
     name: ["Daily", "Mock", "Retry", "MCQ"][k],
     picks: {},
     started: Date.now(),
@@ -471,7 +477,16 @@ function startRound(list, k) {
 function practice() {
   return (
     head() +
-    '<h1>Practice</h1><div class="grid">' +
+    "<h1>Practice</h1>" +
+    continueList() +
+    '<div class="grid">' +
+    item(
+      "openPanel('revision')",
+      "target",
+      2,
+      "Topic revision",
+      wrong().length + " mistakes by topic",
+    ) +
     (d.rounds?.length
       ? item(
           "openPanel('history')",
@@ -527,7 +542,7 @@ function practice() {
           dueCount() + " new or due for review",
         )
       : "<p>All cards reviewed for now.</p>") +
-    '</div><div class="box"><b>How practice works</b><p>Each topic has 10 examples. The 100 questions include 20 single prompts, 45 pairs and 35 triples. Match each task to its command or concept in the same order. Treat tasks independently.</p><small>Scores count your latest answer per question. Leaving a test ends that round.</small></div>'
+    '</div><div class="box"><b>How practice works</b><p>Each topic has 10 examples. The 100 questions include 20 single prompts, 45 pairs and 35 triples. Match each task to its command or concept in the same order. Treat tasks independently.</p><small>Scores count your latest answer per question. Pause or go back to save the round and stop its timer. The latest three unfinished quizzes stay on this device. Closing without pausing leaves the timer running.</small></div>'
   );
 }
 function saved() {
