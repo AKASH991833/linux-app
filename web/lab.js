@@ -144,7 +144,12 @@ function startLab(i) {
   for (let p of ["/", "/home", homeDir, "/tmp", "/var", "/etc"])
     fs.set(p, { dir: true, m: "755" });
   fs.set(cwd + "/welcome.txt", { m: "644", txt: "Welcome to Linux Prep." });
-  steps = i < 0 ? [] : [...basics, ...incidents][i][2].split("|");
+  steps =
+    i >= 20
+      ? repairs[i - 20][2]
+      : i < 0
+        ? []
+        : [...basics, ...incidents][i][2].split("|");
   panel = "lab";
   render();
 }
@@ -170,11 +175,22 @@ function command(line) {
         "Check the path and arguments. Type help for supported syntax.",
       );
     };
+  if (lab >= 20 && line !== "help" && line !== "history" && line !== "clear") {
+    if (step >= steps.length) return "Repair verified.";
+    if (line !== steps[step])
+      return "Check the current step. Use Show hint for the expected command.";
+    return repairs[lab - 20][3][step];
+  }
+
   const incident = incidents[lab - basics.length];
   if (incident && steps.includes(line))
     return incident[3].split("|")[steps.indexOf(line)];
+  const extra = shellText(line);
+  if (extra !== null) return extra;
+  if (c === "help" && lab >= 20)
+    return "Follow the ticket steps using Show hint. Commands here are simulated.";
   if (c === "help")
-    return "pwd • whoami • hostname • cd PATH • ls [-l] • mkdir [-p] PATH • touch FILE • cat FILE • cp FILE COPY • mv FILE NEW • chmod 640 FILE • useradd NAME • groupadd NAME • usermod -aG GROUP USER • groups USER • id USER • history • clear\nIncident commands work inside their assigned ticket.";
+    return "echo TEXT > FILE • echo TEXT >> FILE • grep WORD FILE • sort FILE • head FILE • tail FILE • wc -l FILE • pwd • whoami • hostname • cd PATH • ls [-l] • mkdir [-p] PATH • touch FILE • cat FILE • cp FILE COPY • mv FILE NEW • chmod 640 FILE • useradd NAME • groupadd NAME • usermod -aG GROUP USER • groups USER • id USER • history • clear\nIncident commands work inside their assigned ticket.";
   if (c === "history") return historyLog.join("\n");
   if (c === "clear") {
     trace = [];
@@ -317,7 +333,8 @@ function execute() {
       step++;
       tip = false;
       if (step === steps.length) {
-        d.labs[lab] = 1;
+        if (lab >= 20) d.fixes[lab - 20] = 1;
+        else d.labs[lab] = 1;
         credit("lab");
         save();
       }
@@ -340,6 +357,7 @@ function labMenu() {
     "<h1>Terminal</h1><p>Offline simulator · No access to your phone or server.</p>" +
     btn("startLab(-1)", "Open free practice") +
     item("openDrill(0)", "layers", 2, "Skills lab", "300 graded exercises") +
+    repairMenu() +
     ["Guided labs", "Incident tickets"]
       .map(
         (s, i) =>
@@ -367,7 +385,7 @@ function labMenu() {
   );
 }
 function consoleUI() {
-  let task = [...basics, ...incidents][lab],
+  let task = [...basics, ...incidents, ...repairs][lab],
     finish = task && step === steps.length;
   return (
     subhead(task ? task[0] : "Free practice") +
@@ -409,7 +427,12 @@ function consoleUI() {
     B("startLab(lab)", "Reset lab", "link") +
     "</div>" +
     (finish
-      ? btn(lab < 19 ? "startLab(lab+1)" : "closePanel()", "Continue")
+      ? btn(
+          lab < 19 || (lab >= 20 && lab < 24)
+            ? "startLab(lab+1)"
+            : "closePanel()",
+          "Continue",
+        )
       : "")
   );
 }

@@ -5,6 +5,9 @@ const $ = (s) => document.querySelector(s),
   pages = ["Topics", "Practice", "Saved", "Progress"],
   colors = ["326cea", "ba6800", "7234df", "098965", "dc4655", "0087ac"];
 let d = {
+    earned: {},
+    fixes: {},
+    checked: {},
     goal: 10,
     viva: {},
     nickname: "Akash",
@@ -44,6 +47,7 @@ let d = {
   storage = true;
 try {
   Object.assign(d, JSON.parse(localStorage.getItem("prep1") || "{}"));
+  for (const n in d.scores) if (d.scores[n]) d.earned[n] = 1;
   if (!d.glassVersion) {
     d.dark = true;
     d.amoled = false;
@@ -389,6 +393,7 @@ function choose(i) {
   let n = key(t, q),
     r = +(question(n).right === i);
   d.scores[n] = r;
+  if (r) d.earned[n] = 1;
   d.days[day()] = (d.days[day()] || 0) + 1;
   if (session) {
     session.picks[n] = i;
@@ -569,7 +574,7 @@ function progress() {
     w = wrong().length;
   return (
     head() +
-    `<h1>My progress</h1>${records()}${extras()}${studyStats()}${streakUI()}<div class="box"><div class="row"><b>${total} / 6,000 tried</b><b>${total ? Math.round((100 * (total - w)) / total) : 0}% correct</b></div>${bar(total / 60)}${total - w} correct · ${w} to review<small>${d.days[day()] || 0} attempts today · ${Object.keys(d.days).length} study days</small></div>${w ? btn("page=1;askSize(2)", "Retry mistakes") : ""}<h3>Topic accuracy</h3><div class="grid">${
+    `<h1>My progress</h1>${studioSix()}${records()}${extras()}${studyStats()}${streakUI()}<div class="box"><div class="row"><b>${total} / 6,000 tried</b><b>${total ? Math.round((100 * (total - w)) / total) : 0}% correct</b></div>${bar(total / 60)}${total - w} correct · ${w} to review<small>${d.days[day()] || 0} attempts today · ${Object.keys(d.days).length} study days</small></div>${w ? btn("page=1;askSize(2)", "Retry mistakes") : ""}<h3>Topic accuracy</h3><div class="grid">${
       topics
         .map((a, i) => {
           let [r, w] = stat(i);

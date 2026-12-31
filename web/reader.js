@@ -280,6 +280,11 @@ function paper(a, ids, qa) {
     "<p>" +
     esc(fieldNotes[t]) +
     "</p>" +
+    (!qa && j === 0
+      ? plate(t)
+      : "<details><summary>View topic diagram</summary>" +
+        plate(t) +
+        "</details>") +
     ids
       .map((i, k) =>
         inBook(

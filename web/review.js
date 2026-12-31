@@ -126,7 +126,7 @@ function rate(yes) {
   if (!flipped || !deck) return;
   const n = deck.list[deck.i],
     stage = yes ? Math.min(4, 1 + ((d.due[n] || {}).stage || 0)) : 0;
-  d.due[n] = { stage, at: Date.now() + [0, 1, 3, 7, 14][stage] * 86400000 };
+  d.due[n] = { stage, at: Date.now() + [0, 1, 3, 7, 15][stage] * 86400000 };
   deck.known += Number(yes);
   deck.i++;
   if (deck.i === deck.list.length) credit("lab");
@@ -150,7 +150,7 @@ function cards() {
       x.known +
       " / " +
       x.i +
-      " remembered</h2>Missed cards stay available for review. Correct answers return after 1, 3, 7 and 14 days.</div>" +
+      " remembered</h2>Missed cards stay available for review. Correct answers return after 1, 3, 7 and 15 days.</div>" +
       btn("endCards()", "Done")
     );
   let n = x.list[x.i],

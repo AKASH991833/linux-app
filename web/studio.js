@@ -97,7 +97,8 @@ function interview() {
     q +
     "</h2>" +
     B("say(interviews[interviewAt][0])", I("volume-2") + " Listen", "link") +
-    '<textarea placeholder="Practice your answer here or use keyboard dictation" oninput="d.responses[interviewAt]=this.value; save()" maxlength="1600">' +
+    voiceUI() +
+    '<textarea id="response" placeholder="Speak or type your answer" oninput="d.responses[interviewAt]=this.value;delete d.checked[interviewAt]; save()" maxlength="1600">' +
     esc(d.responses[interviewAt] || "") +
     "</textarea></div>" +
     (reveal
@@ -108,6 +109,11 @@ function interview() {
         '</p><div class="box soft">' +
         h +
         "</div></article>" +
+        B(
+          "checkedAnswer()",
+          d.checked[interviewAt] ? "Reviewed ✓" : "I compared my answer",
+          "btn",
+        ) +
         B("say(interviews[interviewAt][1])", "Listen to answer", "link")
       : btn("reveal=true;render(false)", "Show model answer")) +
     '<div class="row">' +
@@ -165,6 +171,7 @@ function finishExam() {
     if (exam.picks[j] == null) return;
     let correct = exam.picks[j] === question(n).right;
     d.scores[n] = +correct;
+    if (correct) d.earned[n] = 1;
     correct ? solved++ : incorrect++;
   });
   d.days[day()] = (d.days[day()] || 0) + solved + incorrect;
@@ -338,11 +345,12 @@ function overview() {
   const a = d.last;
   return (
     hub() +
+    studioSix() +
     '<div class="row"><h2>Study studio</h2>' +
     B("go(5)", "All 60 topics " + I("chevron-right"), "link") +
     '</div><div class="tiles">' +
     [
-      ["go(4)", "square-terminal", "Terminal", "20 hands-on tasks"],
+      ["go(4)", "square-terminal", "Terminal", "25 guided tasks and repairs"],
       [
         "openPanel(\'interview\')",
         "briefcase-business",
@@ -595,6 +603,20 @@ function restore() {
       )
     )
       return;
+    for (const [key, max] of Object.entries({
+      checked: 20,
+      fixes: 5,
+      earned: 6000,
+      read: 600,
+    })) {
+      clean[key] = {};
+      for (const [id, val] of Object.entries(v[key] || {})) {
+        if (!/^(0|[1-9]\d*)$/.test(id) || Number(id) >= max || val !== 1)
+          throw Error();
+        clean[key][id] = 1;
+      }
+    }
+    for (const n in clean.scores) if (clean.scores[n]) clean.earned[n] = 1;
     clean.exam = null;
     d = clean;
     save();
@@ -716,6 +738,9 @@ function findHelp(v) {
       .join("") || "Try another command or topic.";
 }
 function panelView() {
+  if (panel === "readiness") return readiness();
+  if (panel === "calendar") return calendarView();
+  if (panel === "diagrams") return diagramBrowser();
   if (panel === "revision") return revisionView();
   if (panel === "focus") return focusView();
   if (panel === "history") return quizHistory();

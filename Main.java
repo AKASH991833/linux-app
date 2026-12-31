@@ -8,6 +8,16 @@ public class Main extends Activity {
  android.speech.tts.TextToSpeech voice;
  boolean ready;
  public final class LocalActions {
+  @JavascriptInterface public void dictate(String lang){
+   runOnUiThread(()->{
+    android.content.Intent request=new android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+    request.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL, android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+    request.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE,"hi-IN".equals(lang)?"hi-IN":"en-IN");
+    request.putExtra(android.speech.RecognizerIntent.EXTRA_PREFER_OFFLINE,true);
+    try{startActivityForResult(request,60);}
+    catch(android.content.ActivityNotFoundException|SecurityException e){web.evaluateJavascript("speechResult('')",null);}
+   });
+  }
   @JavascriptInterface public void tick(){runOnUiThread(()->web.performHapticFeedback(android.view.HapticFeedbackConstants.KEYBOARD_TAP));}
   private void launch(android.content.Intent action){
     runOnUiThread(()->{try{startActivity(action);}catch(android.content.ActivityNotFoundException e){android.widget.Toast.makeText(Main.this,"No compatible app installed",android.widget.Toast.LENGTH_SHORT).show();}});
@@ -35,6 +45,13 @@ public class Main extends Activity {
     else android.widget.Toast.makeText(Main.this,"Speech engine unavailable",android.widget.Toast.LENGTH_SHORT).show();
    });
   }
+ }
+ protected void onActivityResult(int code,int result,android.content.Intent data){
+  super.onActivityResult(code,result,data);
+  if(code!=60)return;
+  java.util.ArrayList<String> rows=result==RESULT_OK&&data!=null?data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS):null;
+  String text=rows==null||rows.isEmpty()?"":rows.get(0);
+  web.evaluateJavascript("speechResult("+org.json.JSONObject.quote(text)+")",null);
  }
  protected void onDestroy(){ if(voice!=null)voice.shutdown();super.onDestroy(); }
 
