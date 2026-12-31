@@ -41,6 +41,7 @@ public class Main extends Activity {
  public void onCreate(Bundle b){
   super.onCreate(b);
   web=new WebView(this);
+  web.setWebChromeClient(new WebChromeClient());
   WebSettings settings=web.getSettings();
   settings.setJavaScriptEnabled(true);
   settings.setDomStorageEnabled(true);

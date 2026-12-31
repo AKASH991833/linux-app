@@ -75,5 +75,16 @@ with sync_playwright() as p:
  assert js('session.list.length===1&&d.scores[session.list[0]]===0')
  assert js("cases.length===60&&cases.every(x=>x.length===3)&&topics.every((a,i)=>{t=i;return a.items.every((item,j)=>{d.lesson[i]=j;return !miniLesson(a).includes('undefined')})})")
  print('600 lesson views, timers, scoring, filters, focus and progress passed')
+ js("go(5);level=0;d.timed=false;d.penalty=false;d.explainNow=true;visit(2);show(2,0);filterMode='all';quizLevel=0;startQuiz(10)")
+ for w,h in [(320,640),(390,844),(412,915)]:
+  a.set_viewport_size({"width":w,"height":h})
+  for l in [False,True]:
+   js('d.leftHand='+str(l).lower()+';render()')
+   assert js("""()=>{let keys=[...document.querySelectorAll('.key,.padNext')];return keys.length===5&&keys.every(k=>{let r=k.getBoundingClientRect();return r.height>=44 && r.top>=innerHeight*.60 && r.bottom<=innerHeight+1 && r.left>=0 && r.right<=innerWidth+1})}""")
+ a.locator('.key').nth(1).click()
+ assert js('answer===1')
+ a.locator('.padNext').click()
+ assert js('session.at===1&&answer===-1')
+ print('Thumb pad passed')
  assert not errors,errors
  print('verified')

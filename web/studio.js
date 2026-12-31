@@ -100,13 +100,13 @@ function interview() {
     esc(d.responses[interviewAt] || "") +
     "</textarea></div>" +
     (reveal
-      ? "<h3>Short answer</h3><p>" +
+      ? '<article class="paper"><h3>Short answer</h3><p class="lead">' +
         a +
         "</p><h3>Explain it</h3><p>" +
         detail +
         '</p><div class="box soft">' +
         h +
-        "</div>" +
+        "</div></article>" +
         B("say(interviews[interviewAt][1])", "Listen to answer", "link")
       : btn("reveal=true;render(false)", "Show model answer")) +
     '<div class="row">' +
@@ -197,6 +197,11 @@ function examView() {
         "</b>" +
         B("closePanel()", "Pause & exit", "link") +
         "</div>") +
+    (report
+      ? ""
+      : '<details class="box"><summary>Jump to question · ' +
+        Object.keys(exam.picks).length +
+        " answered</summary>") +
     '<div class="numbers">' +
     exam.list
       .map((n, j) =>
@@ -217,7 +222,9 @@ function examView() {
         ),
       )
       .join("") +
-    "</div><small>" +
+    "</div>" +
+    (report ? "" : "</details>") +
+    "<small>" +
     u.a.name +
     " · " +
     (i + 1) +
@@ -264,6 +271,7 @@ function examView() {
       "link",
     ) +
     "</div>" +
+    (report ? "" : pad(u, true)) +
     (report
       ? btn("closePanel()", "Done")
       : btn(

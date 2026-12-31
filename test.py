@@ -5,8 +5,8 @@ with sync_playwright() as p:
   b=getattr(p,engine).launch(**({'executable_path':os.environ.get('CHROME'),'args':['--no-sandbox','--disable-gpu','--single-process','--no-zygote']} if engine=='chromium' else {}))
   c=b.new_context(viewport={'width':w,'height':844},is_mobile=True,has_touch=True)
   a=c.new_page();a.set_default_timeout(4000);a.on('pageerror',lambda e: print(e))
-  server=subprocess.Popen(['python','-m','http.server','8823','--directory','web'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.4)
-  a.goto('http://127.0.0.1:8823/')
+  server=subprocess.Popen(['python','-m','http.server','8843','--directory','web'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(.4)
+  a.goto('http://127.0.0.1:8843/')
   a.wait_for_selector('.hero')
   assert a.evaluate("""()=>{let bad=[];for(let i=0;i<6000;i++){let u=question(i);if(u.right<0||new Set(u.options.map(JSON.stringify.bind(JSON))).size!==4||u.options[u.right].join('|')!==u.ids.map(z=>esc(u.a.items[z][+u.reverse])).join('|'))bad.push(i)}return [bad.length,sets.length]}""".replace('JSON.stringify.bind(JSON)','o=>JSON.stringify(o)'))==[0,100]
   def shot(i):
@@ -38,8 +38,9 @@ with sync_playwright() as p:
   a.locator('[aria-label=Bookmark]').click()
   a.locator('.tabs button').nth(2).click()
   a.wait_for_timeout(250);shot(6);a.locator(".sizeBtn").first.click();a.get_by_text("Start 10 questions").click()
+  a.wait_for_timeout(200);shot(8)
   a.locator('.opt').nth(a.evaluate('question(200).right')).click()
-  a.evaluate('scrollTo(0,0)');a.wait_for_timeout(250);shot(2)
+  a.wait_for_timeout(250);shot(2)
   a.locator('[aria-label=Back]').click();a.locator('nav button').nth(3).click();a.get_by_text("Daily challenge").click()
   a.locator(".sizeBtn").first.click();a.get_by_text("Start 10 questions").click()
   a.evaluate('()=>{for(let i=0;i<10;i++){choose(0);next()}}');assert 'complete' in a.inner_text('h1')

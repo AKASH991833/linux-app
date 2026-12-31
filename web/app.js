@@ -351,75 +351,22 @@ function lesson() {
     (s
       ? ""
       : `<div class="tabs">${tabs.map((l, i) => B("show(" + i + ",q)", l, mode === i ? "active" : "")).join("")}</div>`);
-  if (!mode) return html + miniLesson(a);
-  if (s) html += sessionTools(u);
-  html +=
-    `<div class="row"><span class="pill soft">${levels[info(q)]}</span>${s ? "<b>" + s.name + " · " + (s.at + 1) + " / " + s.list.length + "</b>" : '<select aria-label="Jump to question" onchange="show(mode,+this.value)">' + sets.map((_, j) => '<option value="' + j + '" ' + (q === j ? "selected" : "") + ">Question " + (j + 1) + " / 100</option>").join("") + "</select>"}</div>` +
-    bar(s ? ((s.at + 1) * 100) / s.list.length : q + 1) +
-    promptUI(u);
-  if (mode === 1)
-    return (
-      html +
-      explain(u) +
-      btn("askSize(3,q)", "Try an MCQ") +
-      `<div class="row">${q ? B("show(1,q-1)", "← Previous", "link") : ""}${q < 99 ? B("show(1,q+1)", "Next question →", "link") : ""}</div>`
-    );
-  html += u.options
-    .map((v, i) =>
-      B(
-        "choose(" + i + ")",
-        `<span class="letter">${"ABCD"[i]}</span><span class="grow">${v.map((o) => (n === 200 ? o.split(" ")[1] : u.reverse ? o : "<code>" + o + "</code>")).join("<br>")}</span>` +
-          (answer < 0 || !d.explainNow
-            ? ""
-            : i === u.right
-              ? I("circle-check")
-              : i === answer
-                ? I("x")
-                : ""),
-        "item opt " +
-          (answer < 0
-            ? ""
-            : !d.explainNow
-              ? i === answer
-                ? "chosen"
-                : ""
-              : i === u.right
-                ? "ok"
-                : i === answer
-                  ? "bad"
-                  : ""),
-      ),
-    )
-    .join("");
-  if (s && answer < 0)
-    html += B(
-      "next()",
-      s.at === s.list.length - 1 ? "Skip & finish" : "Skip question →",
-      "link",
-    );
-  if (answer >= 0 && !d.explainNow)
-    html +=
-      '<div id="result" class="box">Answer saved</div>' +
-      btn(
-        "next()",
-        s && s.at === s.list.length - 1 ? "View score" : "Next question",
-      );
-  if (answer >= 0 && d.explainNow)
-    html +=
-      `<div id="result" role="status" class="box ${answer === u.right ? "ok" : "bad"}"><b>${I(answer === u.right ? "circle-check" : "circle-alert")} ${answer === u.right ? "Correct!" : "Correct answer · " + "ABCD"[u.right]}</b><div class="answer">${n === 200 ? "6 = read + write, 4 = read, 0 = no access." : u.ids.map((i) => esc(a.items[i][0]) + " → " + esc(a.items[i][1])).join("<br>")}</div></div>` +
-      btn(
-        "next()",
-        s
-          ? s.at === s.list.length - 1
-            ? "View score"
-            : "Next question"
-          : q === 99
-            ? "View progress"
-            : "Next question",
-      ) +
-      alternatives(u) +
-      explain(u);
-  return html;
+  if (!mode) return html + bookLesson(a);
+  if (mode === 1) return html + bookQA(a, u);
+  if (!s) return html;
+  return (
+    html +
+    sessionTools(u) +
+    '<div class="row quizInfo"><span class="pill soft">' +
+    levels[info(q)] +
+    "</span><b>Question " +
+    (s.at + 1) +
+    " / " +
+    s.list.length +
+    "</b></div>" +
+    bar(((s.at + 1) * 100) / s.list.length) +
+    practiceQuestion(u)
+  );
 }
 function choose(i) {
   if (answer >= 0 || done) return;
@@ -454,9 +401,16 @@ function choose(i) {
   render(false);
   if (
     $("#result") &&
-    $("#result").getBoundingClientRect().bottom > innerHeight - 80
+    $(".pad") &&
+    $("#result").getBoundingClientRect().bottom >
+      $(".pad").getBoundingClientRect().top
   )
-    $("#result").scrollIntoView({ block: "center" });
+    window.scrollBy(
+      0,
+      $("#result").getBoundingClientRect().bottom -
+        $(".pad").getBoundingClientRect().top +
+        10,
+    );
 }
 function next() {
   if (session) {
@@ -658,6 +612,15 @@ function render(top = true) {
           $("#offline").textContent = "Ready for offline study";
       });
   }
+  document.body.classList.toggle(
+    "reader",
+    !deck &&
+      !done &&
+      ((!panel && [0, 1].includes(mode)) || panel === "interview"),
+  );
+  document.body.classList.toggle("sans", !!d.sans);
+  document.body.classList.toggle("thumb", !!$(".pad"));
+  document.body.classList.toggle("handLeft", !!d.leftHand);
   if (top) window.scrollTo(0, 0);
 }
 function back() {

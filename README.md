@@ -1,10 +1,16 @@
-# Linux Prep 4.0
+# Linux Prep 4.1
 
-[Download the signed Android APK](https://github.com/AKASH991833/linux-app/raw/refs/heads/main/downloads/Linux-Prep-4.0.apk) · [Checksums](downloads/SHA256SUMS)
+[Download the signed Android APK](https://github.com/AKASH991833/linux-app/raw/refs/heads/main/downloads/Linux-Prep-4.1.apk) · [Checksums](downloads/SHA256SUMS)
 
-![Mobile browser preview of dashboard, reading view and quiz setup](Linux-Prep-4.0.jpg)
+![Mobile browser preview of reading view, quiz and feedback](Linux-Prep-4.1.jpg)
 
-Linux Prep is an offline study app for Linux system administration. The Android package is in.linuxprep.study. Version 4.0 uses the signing certificate of Linux Prep 3.1. Update in place to retain local progress. The older com.akash.linuxapp quiz is a separate app.
+Linux Prep is an offline study app for Linux system administration. The Android package is in.linuxprep.study. Version 4.1 uses the signing certificate of Linux Prep 4.0. Update in place to retain local progress. The older com.akash.linuxapp quiz is a separate app.
+
+## What changed in 4.1
+
+- The Learn and Q&A tabs use a book layout with Source Serif 4, chapter navigation, examples and a Hindi takeaway. Aa switches fonts. Each of the 60 topics has a new practical explanation shared across its lessons. Selected examples have output checks.
+- Practice and timed exams have a fixed A–D keypad. Tap the hand label to switch sides. In portrait the next action sits below the keys. Practice supports immediate feedback and expanded explanations.
+- Android confirmation dialogs are enabled for exam submission and other prompts.
 
 ## What changed in 4.0
 

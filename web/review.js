@@ -5,7 +5,9 @@ function reading() {
   return (
     '<div class="box settings"><div class="row"><b>Reading settings</b>' +
     icon("drawer=false;render(false)", "x", "Close settings") +
-    '</div><small>Text size</small><div class="tabs">' +
+    "</div>" +
+    readerSettings() +
+    '<small>Text size</small><div class="tabs">' +
     ["Standard", "Large", "Extra large"]
       .map((v, i) =>
         B(
