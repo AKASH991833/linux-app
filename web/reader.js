@@ -103,8 +103,38 @@ const chapterTitles = [
   "Choosing a storage service",
   "Safe failover",
 ];
+function quizDesign() {
+  return (
+    '<div class="design"><small>Quiz layout</small><div class="tabs">' +
+    ["Classic", "Tiles", "Compact"]
+      .map((name, i) =>
+        B(
+          "d.quizView=" + i + ";save();render(false)",
+          name,
+          d.quizView === i ? "active" : "",
+          "Quiz layout " + name,
+        ),
+      )
+      .join("") +
+    "</div></div>"
+  );
+}
 function readerSettings() {
   return (
+    quizDesign() +
+    (d.dark && !d.amoled
+      ? '<small>Glass blur</small><div class="tabs">' +
+        [0, 8, 16, 24]
+          .map((n, i) =>
+            B(
+              "d.glassBlur=" + n + ";save();render(false)",
+              ["Off", "Low", "Mid", "High"][i],
+              d.glassBlur === n ? "active" : "",
+            ),
+          )
+          .join("") +
+        "</div>"
+      : "") +
     '<div class="readerPrefs"><small>Reading style</small><div class="tabs">' +
     ["Book", "Sans"]
       .map((n, i) =>

@@ -36,12 +36,20 @@ let d = {
     scores: {},
     pos: {},
     last: 2,
-    dark: false,
+    dark: true,
+    quizView: 2,
+    glassBlur: 16,
     days: {},
   },
   storage = true;
 try {
   Object.assign(d, JSON.parse(localStorage.getItem("prep1") || "{}"));
+  if (!d.glassVersion) {
+    d.dark = true;
+    d.amoled = false;
+    d.glassVersion = 5;
+    localStorage.setItem("prep1", JSON.stringify(d));
+  }
 } catch (e) {
   storage = false;
 }
@@ -436,8 +444,8 @@ function askSize(kind, first = null) {
   quizKind = kind;
   firstQuestion = first;
   quizLevel = kind === 3 && page === 5 && !search ? level : 0;
-  quizSize = 10;
   filterMode = "all";
+  quizSize = Math.min(d.lastCount || 10, poolFor(kind).length) || 10;
   openPanel("quizSize");
 }
 function startRound(list, k) {
@@ -464,12 +472,21 @@ function practice() {
   return (
     head() +
     '<h1>Practice</h1><div class="grid">' +
+    (d.rounds?.length
+      ? item(
+          "openPanel('history')",
+          "book-open",
+          1,
+          "Quiz history",
+          "Scores and corrections",
+        )
+      : "") +
     item(
       "examEntry()",
       "clock-3",
       2,
       d.exam ? "Resume exam" : "Timed exam",
-      "100 papers · 10 or 20 questions",
+      "100 papers · 1–100 questions",
     ) +
     item(
       "openPanel('interview')",
@@ -485,14 +502,14 @@ function practice() {
       "calendar-days",
       0,
       "Daily challenge",
-      "10 or 20 questions · Daily set",
+      "Choose your daily set size",
     ) +
     item(
       "askSize(1)",
       "graduation-cap",
       2,
       "Interview mock test",
-      "10 or 20 mixed questions",
+      "Choose your mixed set size",
     ) +
     item(
       "askSize(2)",
@@ -562,7 +579,7 @@ function render(top = true) {
   document.body.style.setProperty("--spacing", d.spacing);
   document.body.dataset.scale = d.size;
   document.body.className =
-    (d.dark ? (d.amoled ? "dark black " : "dark ") : "") +
+    (d.dark ? (d.amoled ? "dark black " : "dark glass ") : "") +
     (panel || deck || (mode >= 0 && !done) ? "studying" : "");
   app.innerHTML =
     (!storage ? "<p>Storage unavailable. Progress is temporary.</p>" : "") +
@@ -621,6 +638,24 @@ function render(top = true) {
   document.body.classList.toggle("sans", !!d.sans);
   document.body.classList.toggle("thumb", !!$(".pad"));
   document.body.classList.toggle("handLeft", !!d.leftHand);
+  document.body.style.setProperty(
+    "--frost",
+    ([0, 8, 16, 24].includes(d.glassBlur) ? d.glassBlur : 16) + "px",
+  );
+  if ($(".pad")) {
+    document.body.classList.add(
+      ["classic", "tileQuiz", "compactQuiz"][d.quizView] || "classic",
+    );
+    const options = [...app.querySelectorAll("button.opt")];
+    if (options.length === 4) {
+      const grid = document.createElement("div");
+      grid.className =
+        "choices" +
+        (options.some((o) => o.innerText.length > 22) ? " long" : "");
+      options[0].before(grid);
+      options.forEach((o) => grid.appendChild(o));
+    }
+  }
   if (top) window.scrollTo(0, 0);
 }
 function back() {

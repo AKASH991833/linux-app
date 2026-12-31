@@ -43,6 +43,7 @@ How do you handle a full production filesystem?|Confirm impact, find the largest
   .map((s) => s.split("|"));
 function openPanel(name) {
   drawer = false;
+  if (name === "history") historyAt = -1;
   panel = name;
   render();
 }
@@ -124,6 +125,7 @@ function examStart() {
   let id = +$("#paper").value,
     seed = id * 9103,
     arr = [];
+  if (!$("#examSize").reportValidity()) return;
   const size = +$("#examSize").value;
   for (let i = 0; i < size; i++) {
     let n = (seed + i * 313) % 6000;
@@ -167,6 +169,11 @@ function finishExam() {
   });
   d.days[day()] = (d.days[day()] || 0) + solved + incorrect;
   exam.score = solved - (exam.negative ? 0.25 : 0) * incorrect;
+  let answers = {};
+  exam.list.forEach((n, j) => {
+    if (exam.picks[j] != null) answers[n] = exam.picks[j];
+  });
+  rememberRound("Exam", exam.list, answers, exam.score);
   d.results.unshift({
     id: exam.id,
     score: exam.score,
@@ -293,7 +300,7 @@ setInterval(() => {
 function examSetup() {
   return (
     subhead("Timed exam") +
-    '<h1>Choose your exam</h1><select class="wide" id="examSize" aria-label="Number of questions"><option value="10">10 questions · 10 min</option><option value="20" selected>20 questions · 20 min</option></select><p>Pick a mixed paper. Each correct answer earns one point. Skips score zero.</p><select id="paper" class="wide">' +
+    '<h1>Choose your exam</h1><label>Questions · 1–100, one minute each<input class="wide" id="examSize" type="number" min="1" max="100" required step="1" inputmode="numeric" value="20"></label><p>Pick a mixed paper. Each correct answer earns one point. Skips score zero.</p><select id="paper" class="wide">' +
     Array.from(
       { length: 100 },
       (_, i) =>
@@ -310,7 +317,7 @@ function examSetup() {
           " · " +
           r.score +
           "/" +
-          (r.size === 10 ? 10 : 20) +
+          (Number.isInteger(r.size) ? r.size : 20) +
           " · " +
           r.date +
           "</p>",
@@ -710,6 +717,7 @@ function findHelp(v) {
 }
 function panelView() {
   if (panel === "focus") return focusView();
+  if (panel === "history") return quizHistory();
   if (panel === "quizSize") return pickView();
   return {
     drill: drillView,
@@ -867,7 +875,10 @@ function streakUI() {
     ["First steps", Object.keys(d.scores).length > 0],
     ["Lab starter", Object.keys(d.labs).length > 0],
     ["Seven days", streak >= 7],
-    ["Exam ace", d.results.some((x) => x.score >= (x.size === 10 ? 9 : 18))],
+    [
+      "Exam ace",
+      d.results.some((x) => x.score >= Math.ceil((x.size || 20) * 0.9)),
+    ],
     ["Problem solver", Object.keys(d.units).length >= 10],
   ];
   return (

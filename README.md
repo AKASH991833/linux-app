@@ -1,10 +1,20 @@
-# Linux Prep 4.1
+# Linux Prep 5.0
 
-[Download the signed Android APK](https://github.com/AKASH991833/linux-app/raw/refs/heads/main/downloads/Linux-Prep-4.1.apk) · [Checksums](downloads/SHA256SUMS)
+[Download the signed Android APK](https://github.com/AKASH991833/linux-app/raw/refs/heads/main/downloads/Linux-Prep-5.0.apk) · [Checksums](downloads/SHA256SUMS)
 
-![Mobile browser preview of reading view, quiz and feedback](Linux-Prep-4.1.jpg)
+![Mobile browser preview of quiz setup, score and corrections](Linux-Prep-5.0.jpg)
 
-Linux Prep is an offline study app for Linux system administration. The Android package is in.linuxprep.study. Version 4.1 uses the signing certificate of Linux Prep 4.0. Update in place to retain local progress. The older com.akash.linuxapp quiz is a separate app.
+Linux Prep is an offline study app for Linux system administration. The Android package is in.linuxprep.study. Version 5.0 uses the signing certificate of Linux Prep 4.1. Update in place to retain local progress. The older com.akash.linuxapp quiz is a separate app.
+
+## What changed in 5.0
+
+- Dark Liquid Glass is the default. Choose blur strength under Aa or switch to light or AMOLED. All visual assets work offline.
+- The default Compact keypad has A–D in one row. Classic and Tiles retain the hand switch. Long options use rows in Tiles.
+- Enter a positive whole number up to the available question count or use the 8, 10, 15 and 20 presets. A topic has 100 items before filters. The timed exam allows 1–100 questions at one minute each.
+- Scores show correct, wrong, skipped, points, time and attempted accuracy. Wrong answers are expanded first with both answers and explanations. Practice → Quiz history keeps the latest ten completed rounds on the device. Retry individual items or all mistakes. The separate mistake list reflects your latest answer. Clearing app data removes history.
+- Mobile Chromium checks cover custom counts, validation, scoring, persistence after reload and retries. Physical device testing is pending.
+
+![Three quiz layouts, Classic, Tiles and Compact](Quiz-Layouts-5.0.jpg)
 
 ## What changed in 4.1
 

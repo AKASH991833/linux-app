@@ -80,7 +80,7 @@ function hub() {
     taskButton(
       "topicQuiz(" + a + ")",
       "Take a quiz",
-      "Choose 10 or 20 questions",
+      "Choose your question count",
       "clipboard",
       1,
       activity.quiz,
@@ -329,6 +329,22 @@ function setting(label, iconName, property) {
     '=this.checked;save()"></label>'
   );
 }
+function countChanged(input) {
+  const n = input.valueAsNumber,
+    limit = Number(input.max);
+  quizSize = Number.isInteger(n) && n > 0 ? n : 0;
+  const ok = quizSize > 0 && quizSize <= limit;
+  $("#countHint").textContent = ok
+    ? limit + " available"
+    : "Enter a whole number from 1 to " + limit;
+  $("#startSet").disabled = !ok;
+  $("#startSet").textContent = ok
+    ? "Start " + quizSize + (quizSize === 1 ? " question" : " questions")
+    : "Choose a valid count";
+  document
+    .querySelectorAll(".sizeBtn")
+    .forEach((b) => b.classList.toggle("picked", +b.innerText === quizSize));
+}
 function pickView() {
   let available = poolFor(quizKind).length,
     actual = Math.min(available, quizSize);
@@ -359,22 +375,27 @@ function pickView() {
           ? "<small>Expert uses the final 20 advanced matching questions.</small>"
           : "")
       : "") +
-    '<h3>How many questions?</h3><div class="sizes">' +
-    [10, 20]
-      .map((v) =>
-        B(
-          "quizSize=" + v + ";render(false)",
-          "<b>" +
-            v +
-            "</b><span>" +
-            (v === 10 ? "Quick practice" : "Full practice") +
-            "</span>" +
-            (quizSize === v ? I("circle-check") : ""),
-          "sizeBtn " + (quizSize === v ? "picked" : ""),
-        ),
-      )
-      .join("") +
-    "</div>" +
+    quizDesign() +
+    (available
+      ? '<label for="countBox">How many questions?</label><div class="countRow"><input id="countBox" type="number" inputmode="numeric" min="1" step="1" required max="' +
+        available +
+        '" value="' +
+        (actual || "") +
+        '" onfocus="this.select()" oninput="countChanged(this)">' +
+        [8, 10, 15, 20]
+          .filter((v) => v <= available)
+          .map((v) =>
+            B(
+              "quizSize=" + v + ";render(false)",
+              String(v),
+              "sizeBtn " + (actual === v ? "picked" : ""),
+            ),
+          )
+          .join("") +
+        '</div><small id="countHint" role="status">' +
+        available +
+        " available</small>"
+      : "<p>No matching questions. Change the filter or level.</p>") +
     (quizKind !== 2
       ? '<select class="wide" aria-label="Question filter" onchange="filterMode=this.value;render(false)">' +
         [
@@ -402,27 +423,25 @@ function pickView() {
     setting("Deduct 0.25 for errors", "target", "penalty") +
     setting("Hindi instructions", "book-text", "hindi") +
     "<small>Commands and technical descriptions stay in English.</small></details>" +
-    (actual < quizSize
-      ? '<p role="status">' +
-        (available
-          ? "Only " + actual + " match this selection."
-          : "No matching questions. Change the filter or level.") +
-        "</p>"
-      : "") +
-    (actual
-      ? btn(
-          "startQuiz(quizSize)",
-          "Start " + actual + (actual === 1 ? " question" : " questions"),
-        )
+    (available
+      ? '<button id="startSet" class="btn" ' +
+        (actual ? "" : "disabled") +
+        ' onclick="startQuiz(document.getElementById(&quot;countBox&quot;).valueAsNumber)">' +
+        (actual
+          ? "Start " + actual + (actual === 1 ? " question" : " questions")
+          : "Choose a valid count") +
+        "</button>"
       : "") +
     "</section>"
   );
 }
 function startQuiz(size) {
-  if (![10, 20].includes(size)) return;
+  if (!Number.isInteger(size) || size < 1 || size > 6000) return;
   const k = quizKind;
   let pool = poolFor(k);
   if (!pool.length) return;
+  if (k !== 2) d.lastCount = Math.min(size, pool.length);
+  save();
   if (k === 3) {
     const pos = (d.cursor[t + ":" + quizLevel] || 0) % pool.length;
     pool = pool.slice(pos).concat(pool.slice(0, pos));
@@ -454,6 +473,8 @@ function finishQuiz() {
   );
   s.skips = s.list.filter((n) => s.picks[n] == null);
   s.points = s.score - (s.penalty ? s.missed.length * 0.25 : 0);
+  reviewPage = 0;
+  rememberRound(s.name, s.list, s.picks, s.points);
   done = true;
   drawer = false;
   if (Object.keys(s.picks).length) credit("quiz");
@@ -496,33 +517,8 @@ function roundSummary() {
     (s.kind === 3
       ? btn("askSize(3)", "Choose next set")
       : btn("go(1)", "Next test")) +
-    "<h3>Review answers</h3>" +
-    s.list
-      .map((n, j) => {
-        let u = question(n),
-          i = s.picks[n],
-          text = i == null ? "Skipped" : i === u.right ? "Correct" : "Wrong";
-        return (
-          '<details class="box"><summary>' +
-          (j + 1) +
-          ". " +
-          u.a.name +
-          " · " +
-          text +
-          "</summary><p>" +
-          u.prompts.join(" · ") +
-          "</p>" +
-          (i != null
-            ? "<p>Your answer · " + u.options[i].join(" / ") + "</p>"
-            : "") +
-          '<p class="ok box">Answer · ' +
-          u.options[u.right].join(" / ") +
-          "</p>" +
-          alternatives(u) +
-          "</details>"
-        );
-      })
-      .join("") +
+    "<p>Saved on this device in Practice → Quiz history.</p>" +
+    reviewAnswers(s.list, s.picks) +
     btn("go(3)", "View progress")
   );
 }
@@ -651,3 +647,116 @@ const differences = {
   5: "RHEL commonly uses NetworkManager. Ubuntu often uses Netplan to configure NetworkManager or systemd-networkd.",
   12: "RHEL installations often use XFS, while Ubuntu installations often use ext4. Check with findmnt before selecting filesystem tools.",
 };
+
+let reviewPage = 0,
+  historyAt = -1;
+function rememberRound(name, list, picks, points) {
+  const row = { name, list, picks, points, when: Date.now() };
+  d.rounds = [row, ...(d.rounds || [])].slice(0, 10);
+  save();
+}
+function reviewAnswers(list, picks) {
+  const rows = list
+    .map((n, j) => ({
+      n,
+      j,
+      i: picks[n],
+      state: picks[n] == null ? 1 : picks[n] === question(n).right ? 2 : 0,
+    }))
+    .sort((a, b) => a.state - b.state);
+  const total = Math.ceil(rows.length / 10);
+  const page = Math.min(reviewPage, total - 1);
+  return (
+    "<h3>Review answers</h3><small>Wrong answers appear first</small>" +
+    rows
+      .slice(page * 10, page * 10 + 10)
+      .map(({ n, j, i, state }) => {
+        const u = question(n);
+        return (
+          '<details class="box correction" ' +
+          (state === 0 ? "open" : "") +
+          "><summary>" +
+          (j + 1) +
+          ". " +
+          esc(u.a.name) +
+          " · " +
+          ["Wrong", "Skipped", "Correct"][state] +
+          "</summary>" +
+          promptUI(u) +
+          (i == null
+            ? ""
+            : '<p class="box ' +
+              (state === 0 ? "bad" : "") +
+              '">Your answer · ' +
+              "ABCD"[i] +
+              " · " +
+              u.options[i].join(" / ") +
+              "</p>") +
+          '<p class="box ok">Correct answer · ' +
+          "ABCD"[u.right] +
+          " · " +
+          u.options[u.right].join(" / ") +
+          "</p><p>" +
+          u.ids.map((z) => u.a.items[z].map(esc).join(" — ")).join("<br>") +
+          "</p>" +
+          alternatives(u) +
+          (state !== 2
+            ? B("startRound([" + n + "],2)", "Try this question again", "link")
+            : "") +
+          "</details>"
+        );
+      })
+      .join("") +
+    (total > 1
+      ? '<div class="row">' +
+        (page
+          ? B("reviewPage=" + (page - 1) + ";render()", "← Previous", "link")
+          : "") +
+        (page + 1) +
+        " / " +
+        total +
+        (page + 1 < total
+          ? B("reviewPage=" + (page + 1) + ";render()", "Next →", "link")
+          : "") +
+        "</div>"
+      : "")
+  );
+}
+function quizHistory() {
+  const rows = d.rounds || [],
+    s = rows[historyAt];
+  if (!s)
+    return (
+      subhead("Quiz history") +
+      "<h2>Last 10 rounds</h2>" +
+      rows
+        .map((r, i) =>
+          item(
+            "historyAt=" + i + ";reviewPage=0;render()",
+            "book-open",
+            1,
+            r.name + " · " + r.points + " / " + r.list.length,
+            new Date(r.when).toLocaleString(),
+          ),
+        )
+        .join("")
+    );
+  const misses = s.list.filter(
+    (n) => s.picks[n] != null && question(n).right !== s.picks[n],
+  );
+  return (
+    subhead("Score · " + s.points + " / " + s.list.length) +
+    B("historyAt=-1;render()", "All rounds", "link") +
+    (misses.length ? btn("retryHistory()", "Retry mistakes") : "") +
+    reviewAnswers(s.list, s.picks)
+  );
+}
+function retryHistory() {
+  const s = d.rounds[historyAt];
+  startRound(
+    s.list.filter(
+      (n) => s.picks[n] != null && question(n).right !== s.picks[n],
+    ),
+    2,
+  );
+}

@@ -20,7 +20,7 @@ function reading() {
     "</div>" +
     B(
       "d.amoled=!d.amoled;d.dark=true;save();render(false)",
-      d.amoled ? "Use soft dark" : "Use AMOLED black",
+      d.amoled ? "Use Dark Glass" : "Use AMOLED black",
       "link",
     ) +
     '<small>Line spacing</small><div class="tabs">' +
